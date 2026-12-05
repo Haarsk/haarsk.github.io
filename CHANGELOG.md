@@ -1,0 +1,20 @@
+# Shnopia Light Engine — journal des versions
+
+## V8.6 (branche de travail, pas encore en ligne)
+
+**Nouveau**
+- 20 skins pour l'interface (bouton 🎨 en haut) : Shnopia, Tungstène, Glacier, Chambre noire, Néon cyan, Synthwave, Ultraviolet, Atelier, Hollywood, Acier, Bubblegum, Lagon, Acide, Horreur, Cobalt, Sépia, Menthe, Lavande, Corail, Monochrome. Le skin choisi est gardé. La lumière n'est jamais modifiée.
+- Les réglages, les pads LIVE et les mémoires FX/MATRICE sont gardés d'une ouverture à l'autre. Bouton « Effacer tous mes réglages » sous les skins.
+- Réglages adaptés des curseurs pour les 8 effets qui n'en avaient pas (Disco, Bifrost, Scanner, Ripple, Binary, Warp, Vortex, Kaleido).
+
+**Corrigé**
+- Codes 💾 : la saturation n'était jamais enregistrée (clé en double). Le blanc réglé à la main et les couleurs mémorisées sont maintenant dans le code. Les anciens codes restent lisibles.
+- Pads LIVE : les effets Shnopia 16 à 20 s'affichaient « FX » au lieu de leur nom.
+- Rappel d'un pad ou d'un code : la couleur sombre et le blanc manuel étaient remplacés par d'autres valeurs.
+- Aperçus vidéo des pads : sur iPhone/Safari l'enregistrement plantait et bloquait toutes les sauvegardes suivantes. Format choisi selon le navigateur, et le pad est mémorisé même sans vidéo.
+- Plein écran : plus d'erreur sur iPhone ou si le navigateur refuse.
+- Copier le code : presse-papier moderne (ancienne méthode en secours).
+- Curseur MULTIPLIER de la matrice affiché en vert au lieu de la couleur de l'interface.
+- Balise HTML non fermée autour du panneau.
+- « Télécharger l'app » (appli et manuel) : pointait vers une ancienne version (ou un fichier absent) et la version téléchargée n'avait pas les presets.
+- Navigation privée / stockage bloqué : le compteur de visites pouvait arrêter l'appli.
