@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Professional Screen Light | SLE V8.6</title>
+    <title>Professional Screen Light | SLE V8.7</title>
     <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&family=Orbitron:wght@500;900&family=Black+Ops+One&display=swap" rel="stylesheet">
  
     <script src="presets.js"></script>
@@ -491,6 +491,169 @@
         .memory-label { display: none !important; } 
     }
 
+
+        /* ===================== V8.7 : DESIGNS =====================
+           Un design change la forme de l'interface (polices, boutons, curseurs, onglets,
+           bordures, textures) ; la couleur se choisit à part. Les fonctions ne changent pas. */
+        .design-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; margin-bottom: 8px; }
+        .design-opt { padding: 6px 4px; border: 1px solid #333; border-radius: 4px; cursor: pointer; background: #0c0c0c; text-align: center; }
+        .design-opt:hover { border-color: #fff; }
+        .design-opt.active { border: 2px solid #fff; box-shadow: 0 0 8px #fff; }
+        .design-opt b { display: block; font-size: 11px; color: #fff; letter-spacing: 0.5px; }
+        .design-opt i { display: block; font-style: normal; font-size: 7px; color: #999; font-family: 'Roboto Mono', monospace; margin-top: 2px; }
+        .skin-sub { font-family: 'Orbitron'; font-size: 8px; color: #aaa; margin: 6px 0 4px; letter-spacing: 1px; }
+        #skin-menu { max-height: 80vh; overflow-y: auto; }
+
+        /* ---------- 2. CONSOLE DE RÉGIE : pupitre lumière pro, gris mat, touches et faders ---------- */
+        body[data-design="regie"] .control-panel, body[data-design="regie"] .control-panel * { font-family: 'Barlow Condensed', 'Roboto Mono', sans-serif !important; letter-spacing: 0.5px; text-shadow: none !important; }
+        body[data-design="regie"] .control-panel { background: #1c1e21; border: 1px solid #3a3d42; border-radius: 4px; box-shadow: 0 20px 60px #000, inset 0 1px 0 #44484e; }
+        body[data-design="regie"] .panel-header, body[data-design="regie"] .tabs, body[data-design="regie"] .panel-footer { background: linear-gradient(#2a2d31, #222428); border-color: #111; }
+        body[data-design="regie"] .panel-content { background: #17191b; }
+        body[data-design="regie"] .tab-btn { margin: 4px 2px; border: 1px solid #111 !important; border-radius: 3px; background: linear-gradient(#3a3d42, #2b2e32); color: #aaa; font-size: 12px; box-shadow: 0 2px 0 #0b0c0d; }
+        body[data-design="regie"] .tab-btn.active { background: var(--glow); color: #000; box-shadow: inset 0 2px 4px rgba(0,0,0,0.4), 0 0 10px var(--glow); }
+        body[data-design="regie"] .momentary-btn, body[data-design="regie"] .fx-card, body[data-design="regie"] .map-btn, body[data-design="regie"] .global-save-btn { background: linear-gradient(#3a3d42, #2b2e32); border: 1px solid #0d0e0f; border-radius: 3px; color: #ddd; box-shadow: 0 3px 0 #0b0c0d, inset 0 1px 0 #50545a; }
+        body[data-design="regie"] .fx-card.active, body[data-design="regie"] .map-btn.active-map { background: linear-gradient(#4a4d52, #3a3d42); color: var(--glow); border-top: 3px solid var(--glow); }
+        body[data-design="regie"] .fx-card span { font-size: 13px; }
+        body[data-design="regie"] input[type=range] { height: 26px !important; border: 1px solid #000; border-radius: 2px; background-color: #0e0f10; }
+        body[data-design="regie"] input[type=range]::-webkit-slider-thumb { width: 22px; background: linear-gradient(90deg, #888, #ddd 45%, #222 50%, #ddd 55%, #888); border: 1px solid #000; border-radius: 2px; box-shadow: 0 2px 4px #000; }
+        body[data-design="regie"] .lcd-input { background: #050505; border-color: #333; font-family: 'Roboto Mono', monospace !important; }
+        body[data-design="regie"] .label-row { color: #999; font-size: 11px; }
+
+        /* ---------- 3. RÉTRO ANALOGIQUE : rack années 70, bois, crème, gros boutons ronds ---------- */
+        body[data-design="retro"] .control-panel, body[data-design="retro"] .control-panel * { font-family: 'Oswald', 'Roboto Mono', sans-serif !important; text-shadow: none !important; }
+        body[data-design="retro"] .control-panel { background: repeating-linear-gradient(90deg, #3b2414 0 6px, #43291a 6px 9px, #361f11 9px 14px); border: 6px solid #241509; border-radius: 14px; box-shadow: 0 20px 60px #000, inset 0 0 40px rgba(0,0,0,0.6); }
+        body[data-design="retro"] .panel-header, body[data-design="retro"] .panel-footer, body[data-design="retro"] .tabs { background: linear-gradient(#c9c2b0, #a9a291); border-color: #5a4630; }
+        body[data-design="retro"] .panel-header > div:first-child *, body[data-design="retro"] .panel-footer .label-row, body[data-design="retro"] .signature { color: #2b1d10 !important; }
+        body[data-design="retro"] .drag-bar { background: #241509; }
+        body[data-design="retro"] .panel-content { background: rgba(20, 12, 6, 0.55); }
+        body[data-design="retro"] .tab-btn { color: #4a3826; font-size: 12px; letter-spacing: 1px; }
+        body[data-design="retro"] .tab-btn.active { background: #2b1d10; color: var(--lcd-on); border-color: transparent !important; border-radius: 8px 8px 0 0; }
+        body[data-design="retro"] .momentary-btn, body[data-design="retro"] .fx-card, body[data-design="retro"] .map-btn, body[data-design="retro"] .global-save-btn { background: radial-gradient(circle at 35% 30%, #efe8d6, #c8bfa8 60%, #9c937d); color: #2b1d10; border: 1px solid #5a4630; border-radius: 18px; box-shadow: 0 3px 5px rgba(0,0,0,0.6); }
+        body[data-design="retro"] .fx-card.active, body[data-design="retro"] .map-btn.active-map { background: radial-gradient(circle at 35% 30%, #fff, var(--glow) 70%); color: #000; box-shadow: 0 0 14px var(--glow); }
+        body[data-design="retro"] input[type=range] { height: 12px !important; border-radius: 6px; border: 2px solid #1a0f06; margin: 6px 0 !important; }
+        body[data-design="retro"] input[type=range]::-webkit-slider-thumb { width: 26px; height: 26px; margin-top: -9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #bbb 50%, #555); border: 2px solid #1a0f06; box-shadow: 0 3px 6px #000; }
+        body[data-design="retro"] .lcd-input { background: #1a0f06; color: #ffb347; border-color: #5a4630; border-radius: 3px; }
+        body[data-design="retro"] .label-row { color: #e8dcc0; }
+        body[data-design="retro"] .live-pad, body[data-design="retro"] .memory-display-box { border-radius: 10px; border: 2px solid #241509; }
+
+        /* ---------- 4. CYBERPUNK : coins coupés, double néon, lignes d'écran ---------- */
+        body[data-design="cyber"] .control-panel, body[data-design="cyber"] .control-panel * { font-family: 'Audiowide', 'Orbitron', sans-serif !important; }
+        body[data-design="cyber"] .control-panel { border: 2px solid var(--glow); border-radius: 0; clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 26px 100%, 0 calc(100% - 26px)); box-shadow: none; }
+        body[data-design="cyber"] .control-panel::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(255,255,255,0.035) 0 1px, transparent 1px 3px); z-index: 50; }
+        body[data-design="cyber"] .tab-btn.active { background: var(--glow); color: #000; text-shadow: none; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+        body[data-design="cyber"] .momentary-btn, body[data-design="cyber"] .fx-card, body[data-design="cyber"] .map-btn, body[data-design="cyber"] .global-save-btn { border-radius: 0; clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px); border: 1px solid var(--glow); background: rgba(var(--glow-rgb), 0.06); }
+        body[data-design="cyber"] .fx-card.active, body[data-design="cyber"] .map-btn.active-map { background: var(--glow); color: #000; box-shadow: 0 0 20px var(--glow), 0 0 40px #ff00c8; }
+        body[data-design="cyber"] input[type=range] { border-radius: 0; height: 16px !important; box-shadow: 0 0 8px rgba(var(--glow-rgb), 0.6), 0 0 14px rgba(255, 0, 200, 0.35); }
+        body[data-design="cyber"] input[type=range]::-webkit-slider-thumb { width: 8px; background: #fff; box-shadow: 0 0 10px #fff, 0 0 20px #ff00c8; border: none; }
+        body[data-design="cyber"] .lcd-input { border-radius: 0; border-color: #ff00c8; color: #fff; text-shadow: 0 0 6px #ff00c8; }
+        body[data-design="cyber"] .label-row { color: #ff4fd8; letter-spacing: 2px; }
+        body[data-design="cyber"] .live-pad, body[data-design="cyber"] .memory-display-box { border-radius: 0; }
+
+        /* ---------- 5. MINIMAL : épuré, pastilles, aucun halo ---------- */
+        body[data-design="minimal"] .control-panel, body[data-design="minimal"] .control-panel * { font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif !important; text-shadow: none !important; letter-spacing: 0 !important; }
+        body[data-design="minimal"] .control-panel { background: rgba(16, 16, 18, 0.97); border: 1px solid #2a2a2e; border-radius: 18px; box-shadow: 0 30px 80px rgba(0,0,0,0.7); }
+        body[data-design="minimal"] .drag-bar { background: transparent; border: none; }
+        body[data-design="minimal"] .grip-lines { background: #444; height: 4px; width: 40px; border-radius: 2px; opacity: 1; }
+        body[data-design="minimal"] .panel-header, body[data-design="minimal"] .tabs, body[data-design="minimal"] .panel-footer, body[data-design="minimal"] .panel-content { background: transparent; border-color: #232326; }
+        body[data-design="minimal"] .tabs { margin: 0 12px; padding: 3px; background: #1e1e21; border-radius: 10px; border: none; height: 38px; }
+        body[data-design="minimal"] .tab-btn { color: #888; font-weight: 600; font-size: 11px; border: none !important; border-radius: 8px; }
+        body[data-design="minimal"] .tab-btn.active { background: #333338; color: #fff; }
+        body[data-design="minimal"] .momentary-btn, body[data-design="minimal"] .fx-card, body[data-design="minimal"] .map-btn, body[data-design="minimal"] .global-save-btn { background: #1e1e21; color: #ddd; border: 1px solid #2c2c30; border-radius: 10px; box-shadow: none; font-weight: 600; text-transform: none; }
+        body[data-design="minimal"] .fx-card.active, body[data-design="minimal"] .map-btn.active-map { background: var(--glow); color: #000; border-color: var(--glow); box-shadow: none; }
+        body[data-design="minimal"] input[type=range] { height: 6px !important; border: none; border-radius: 3px; margin: 8px 0 !important; box-shadow: none; overflow: visible; }
+        body[data-design="minimal"] input[type=range]::-webkit-slider-thumb { width: 20px; height: 20px; margin-top: -7px; border-radius: 50%; background: #fff; border: none; box-shadow: 0 1px 4px rgba(0,0,0,0.6); }
+        body[data-design="minimal"] .lcd-input { background: #1e1e21; border: none; color: #fff; border-radius: 6px; }
+        body[data-design="minimal"] .label-row { color: #999; font-weight: 600; font-size: 11px; }
+        body[data-design="minimal"] .live-pad, body[data-design="minimal"] .memory-display-box { border-radius: 12px; border-color: #2c2c30; }
+        body[data-design="minimal"] .hex-input { border-radius: 8px; border: none; background: #1e1e21; }
+
+        /* ---------- 6. VERRE : panneau translucide, flou, arrondis doux ---------- */
+        body[data-design="verre"] .control-panel, body[data-design="verre"] .control-panel * { font-family: 'Poppins', system-ui, sans-serif !important; }
+        body[data-design="verre"] .control-panel { background: rgba(18,18,24,0.45); backdrop-filter: blur(30px) saturate(1.6); -webkit-backdrop-filter: blur(30px) saturate(1.6); border: 1px solid rgba(255,255,255,0.25); border-radius: 26px; box-shadow: 0 30px 80px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.3); }
+        body[data-design="verre"] .panel-header, body[data-design="verre"] .tabs, body[data-design="verre"] .panel-footer, body[data-design="verre"] .panel-content, body[data-design="verre"] .drag-bar { background: transparent; border-color: rgba(255,255,255,0.15); }
+        body[data-design="verre"] .tab-btn { color: rgba(255,255,255,0.65); border: none !important; }
+        body[data-design="verre"] .tab-btn.active { background: rgba(255,255,255,0.18); color: #fff; border-radius: 14px; }
+        body[data-design="verre"] .momentary-btn, body[data-design="verre"] .fx-card, body[data-design="verre"] .map-btn, body[data-design="verre"] .global-save-btn { background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.22); color: #fff; border-radius: 14px; backdrop-filter: blur(8px); }
+        body[data-design="verre"] .fx-card.active, body[data-design="verre"] .map-btn.active-map { background: rgba(var(--glow-rgb), 0.55); color: #fff; border-color: #fff; }
+        body[data-design="verre"] input[type=range] { height: 10px !important; border-radius: 5px; border: 1px solid rgba(255,255,255,0.3); margin: 6px 0 !important; }
+        body[data-design="verre"] input[type=range]::-webkit-slider-thumb { width: 22px; height: 22px; margin-top: -7px; border-radius: 50%; background: rgba(255,255,255,0.9); border: none; box-shadow: 0 2px 10px rgba(0,0,0,0.4); }
+        body[data-design="verre"] .lcd-input, body[data-design="verre"] .hex-input { background: rgba(0,0,0,0.25); border-color: rgba(255,255,255,0.2); color: #fff; border-radius: 8px; }
+        body[data-design="verre"] .label-row { color: rgba(255,255,255,0.8); }
+        body[data-design="verre"] .live-pad, body[data-design="verre"] .memory-display-box { border-radius: 16px; border-color: rgba(255,255,255,0.25); }
+
+        /* ---------- 7. TERMINAL : vieil écran cathodique, police pixel, cadres en pointillés ---------- */
+        body[data-design="terminal"] .control-panel, body[data-design="terminal"] .control-panel * { font-family: 'VT323', 'Roboto Mono', monospace !important; letter-spacing: 1px; }
+        body[data-design="terminal"] .control-panel { background: #000; border: 2px dashed var(--txt); border-radius: 0; box-shadow: 0 0 40px rgba(var(--glow-rgb), 0.25), inset 0 0 80px rgba(var(--glow-rgb), 0.12); }
+        body[data-design="terminal"] .control-panel::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,0.35) 0 1px, transparent 1px 3px); z-index: 50; }
+        body[data-design="terminal"] .panel-header, body[data-design="terminal"] .tabs, body[data-design="terminal"] .panel-footer, body[data-design="terminal"] .panel-content { background: #000; border-style: dashed; }
+        body[data-design="terminal"] .tab-btn { font-size: 16px; }
+        body[data-design="terminal"] .tab-btn.active { border: none !important; background: var(--glow); color: #000; text-shadow: none; }
+        body[data-design="terminal"] .tab-btn.active::before { content: '> '; }
+        body[data-design="terminal"] .momentary-btn, body[data-design="terminal"] .fx-card, body[data-design="terminal"] .map-btn, body[data-design="terminal"] .global-save-btn { background: #000; border: 1px dashed var(--txt); border-radius: 0; color: var(--lcd-on); box-shadow: none; font-size: 15px; }
+        body[data-design="terminal"] .fx-card span { font-size: 15px; }
+        body[data-design="terminal"] .fx-card.active, body[data-design="terminal"] .map-btn.active-map { background: var(--glow); color: #000; border-style: solid; }
+        body[data-design="terminal"] input[type=range] { border-radius: 0; border-style: dashed; }
+        body[data-design="terminal"] input[type=range]::-webkit-slider-thumb { width: 12px; border-radius: 0; background: var(--lcd-on); border: none; }
+        body[data-design="terminal"] .lcd-input { border-radius: 0; background: #000; font-size: 15px; }
+        body[data-design="terminal"] .label-row { font-size: 14px; }
+        body[data-design="terminal"] .label-row > span:first-child::before { content: '$ '; opacity: 0.6; }
+        body[data-design="terminal"] .live-pad, body[data-design="terminal"] .memory-display-box { border-radius: 0; border-style: dashed; }
+
+        /* ---------- 8. CLAP DE CINÉMA : bandes noir et blanc, grosses lettres, contrastes francs ---------- */
+        body[data-design="clap"] .control-panel, body[data-design="clap"] .control-panel * { font-family: 'Bebas Neue', 'Oswald', sans-serif !important; letter-spacing: 1.5px; text-shadow: none !important; }
+        body[data-design="clap"] .control-panel { background: #0b0b0b; border: 3px solid #fff; border-radius: 4px; box-shadow: 0 20px 60px #000; }
+        body[data-design="clap"] .drag-bar { height: 22px; background: repeating-linear-gradient(-55deg, #fff 0 18px, #0b0b0b 18px 36px); border-bottom: 3px solid #fff; }
+        body[data-design="clap"] .grip-lines { display: none; }
+        body[data-design="clap"] .panel-header, body[data-design="clap"] .tabs, body[data-design="clap"] .panel-footer, body[data-design="clap"] .panel-content { background: #0b0b0b; border-color: #fff; }
+        body[data-design="clap"] .tab-btn { color: #aaa; font-size: 15px; }
+        body[data-design="clap"] .tab-btn.active { background: #fff; color: #000; border-color: #fff !important; }
+        body[data-design="clap"] .momentary-btn, body[data-design="clap"] .fx-card, body[data-design="clap"] .map-btn, body[data-design="clap"] .global-save-btn { background: #0b0b0b; border: 2px solid #fff; border-radius: 0; color: #fff; font-size: 14px; box-shadow: 4px 4px 0 var(--glow); }
+        body[data-design="clap"] .fx-card span { font-size: 15px; }
+        body[data-design="clap"] .fx-card.active, body[data-design="clap"] .map-btn.active-map { background: var(--glow); color: #000; border-color: #000; box-shadow: 4px 4px 0 #fff; }
+        body[data-design="clap"] input[type=range] { border: 2px solid #fff; border-radius: 0; height: 22px !important; }
+        body[data-design="clap"] input[type=range]::-webkit-slider-thumb { width: 14px; background: #fff; border: 2px solid #000; border-radius: 0; box-shadow: none; }
+        body[data-design="clap"] .lcd-input { background: #fff; color: #000; border: none; border-radius: 0; font-family: 'Roboto Mono', monospace !important; font-weight: bold; }
+        body[data-design="clap"] .label-row { color: #fff; font-size: 13px; }
+        body[data-design="clap"] .live-pad, body[data-design="clap"] .memory-display-box { border: 2px solid #fff; border-radius: 0; }
+
+        /* ---------- 9. ATELIER MACHINERIE : acier, plaques rivetées, voyants (style de The Ultimate Grip Tools) ---------- */
+        body[data-design="atelier"] .control-panel, body[data-design="atelier"] .control-panel * { font-family: 'Saira Condensed', 'Oswald', sans-serif !important; text-shadow: none !important; }
+        body[data-design="atelier"] .app-title, body[data-design="atelier"] .tab-btn, body[data-design="atelier"] .momentary-btn, body[data-design="atelier"] .fx-card span, body[data-design="atelier"] .map-btn span:first-child { font-family: 'Saira Stencil One', 'Saira Condensed', sans-serif !important; }
+        body[data-design="atelier"] .control-panel { background: linear-gradient(160deg, #34383c, #26292c); border: 2px solid #15171a; border-radius: 6px; box-shadow: 0 20px 60px #000, inset 0 1px 0 #4c5157; }
+        body[data-design="atelier"] .control-panel::before { content: ''; position: absolute; inset: 6px; pointer-events: none; z-index: 60; background-image: radial-gradient(circle, #a8aeb4 0 2px, #1c1e21 2.5px 3.5px, transparent 4px), radial-gradient(circle, #a8aeb4 0 2px, #1c1e21 2.5px 3.5px, transparent 4px), radial-gradient(circle, #a8aeb4 0 2px, #1c1e21 2.5px 3.5px, transparent 4px), radial-gradient(circle, #a8aeb4 0 2px, #1c1e21 2.5px 3.5px, transparent 4px); background-size: 10px 10px; background-repeat: no-repeat; background-position: 0 0, 100% 0, 0 100%, 100% 100%; }
+        body[data-design="atelier"] .panel-header, body[data-design="atelier"] .tabs, body[data-design="atelier"] .panel-footer { background: repeating-linear-gradient(90deg, #2b2e31 0 2px, #2f3236 2px 4px); border-color: #15171a; }
+        body[data-design="atelier"] .panel-content { background: #222528; }
+        body[data-design="atelier"] .tab-btn { color: #8a9097; font-size: 12px; }
+        body[data-design="atelier"] .tab-btn.active { background: #15171a; color: var(--glow); border-color: var(--glow) !important; }
+        body[data-design="atelier"] .momentary-btn, body[data-design="atelier"] .fx-card, body[data-design="atelier"] .map-btn, body[data-design="atelier"] .global-save-btn { background: linear-gradient(#45494e, #33373b); border: 1px solid #15171a; border-radius: 3px; color: #e6e6e6; box-shadow: inset 0 1px 0 #5c6166, 0 2px 3px #000; }
+        body[data-design="atelier"] .fx-card { position: relative; }
+        body[data-design="atelier"] .fx-card::after { content: ''; position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; border-radius: 50%; background: #111; box-shadow: inset 0 1px 1px #000; }
+        body[data-design="atelier"] .fx-card.active::after { background: var(--glow); box-shadow: 0 0 6px var(--glow); }
+        body[data-design="atelier"] .fx-card.active, body[data-design="atelier"] .map-btn.active-map { background: linear-gradient(#55595e, #3d4145); color: var(--glow); border-color: var(--glow); }
+        body[data-design="atelier"] input[type=range] { height: 20px !important; border: 1px solid #111; border-radius: 3px; background-color: #15171a; }
+        body[data-design="atelier"] input[type=range]::-webkit-slider-thumb { width: 18px; background: repeating-linear-gradient(90deg, #888 0 2px, #bbb 2px 4px); border: 1px solid #000; border-radius: 2px; }
+        body[data-design="atelier"] .lcd-input { background: #0d0e0f; color: var(--glow); border-color: #444; font-family: 'Roboto Mono', monospace !important; }
+        body[data-design="atelier"] .label-row { color: #b8bec4; font-size: 11px; letter-spacing: 1px; }
+
+        /* ---------- 10. PLEIN JOUR : fond clair, lisible au soleil (extérieur) ---------- */
+        body[data-design="jour"] .control-panel, body[data-design="jour"] .control-panel * { font-family: 'Inter', system-ui, sans-serif !important; text-shadow: none !important; }
+        body[data-design="jour"] .control-panel { background: #f4f4f1; border: 1px solid #ccc; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); color: #111; }
+        body[data-design="jour"] .panel-header, body[data-design="jour"] .tabs, body[data-design="jour"] .panel-footer, body[data-design="jour"] .drag-bar { background: #e6e6e1; border-color: #c8c8c2; }
+        body[data-design="jour"] .panel-content { background: #f4f4f1; }
+        body[data-design="jour"] .app-title, body[data-design="jour"] .label-row, body[data-design="jour"] .signature, body[data-design="jour"] .memory-label, body[data-design="jour"] .help-text { color: #222 !important; }
+        body[data-design="jour"] .tab-btn { color: #555; font-weight: 700; }
+        body[data-design="jour"] .tab-btn.active { background: #111; color: #fff; border-color: #111 !important; }
+        body[data-design="jour"] .momentary-btn, body[data-design="jour"] .fx-card, body[data-design="jour"] .map-btn, body[data-design="jour"] .global-save-btn { background: #fff; color: #111; border: 1px solid #bbb; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.15); }
+        body[data-design="jour"] .fx-card.active, body[data-design="jour"] .map-btn.active-map { background: #111; color: #fff; border-color: #111; box-shadow: none; }
+        body[data-design="jour"] input[type=range] { border: 1px solid #999; border-radius: 4px; background-color: #ddd; box-shadow: none; }
+        body[data-design="jour"] input[type=range]::-webkit-slider-thumb { background: #111; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.5); }
+        body[data-design="jour"] .lcd-input, body[data-design="jour"] .hex-input, body[data-design="jour"] .dropdown { background: #fff; color: #111; border-color: #bbb; box-shadow: none; }
+        body[data-design="jour"] .live-pad, body[data-design="jour"] .memory-display-box, body[data-design="jour"] .matrix-section, body[data-design="jour"] .palette-container { border-color: #bbb; background-color: #fff; }
+        body[data-design="jour"] .matrix-section { background: #ecece7; }
+        body[data-design="jour"] .action-box { background: #fff; border-color: #111; }
+        body[data-design="jour"] .box-title, body[data-design="jour"] .box-sub, body[data-design="jour"] .rossignol-title, body[data-design="jour"] .rossignol-neon-sub { color: #111 !important; }
+        body[data-design="jour"] .empty-pad-text { color: #999; }
+        body[data-design="jour"] .panel-header > div:first-child span:first-child { color: #006a8e !important; }
     </style>
 </head>
 <body>
@@ -551,13 +714,16 @@
             <div class="panel-header">
                 <div style="display:flex; flex-direction:column; margin-right:auto; justify-content:center;">
                     <span style="font-family: 'Orbitron'; font-weight: 900; font-size: 10px; letter-spacing: 1px; color: #00FFFF; text-shadow: 0 0 8px #00FFFF; line-height: 1.2;">Rossignol Grip Vibe Coding</span>
-                    <span class="app-title" style="margin-right: 0; font-size: 10px; line-height: 1.2;">Shnopia Light Engine V8.6</span>
+                    <span class="app-title" style="margin-right: 0; font-size: 10px; line-height: 1.2;">Shnopia Light Engine V8.7</span>
                 </div>
                 
                 <div class="header-controls">
-                    <span class="skin-icon" title="Skins" onclick="toggleSkinMenu(event)">🎨</span>
+                    <span class="skin-icon" title="Thèmes" onclick="toggleSkinMenu(event)">🎨</span>
                     <div id="skin-menu" onclick="event.stopPropagation()">
-                        <div class="skin-menu-title" id="skin-menu-title">SKINS</div>
+                        <div class="skin-menu-title" id="skin-menu-title">THÈMES</div>
+                        <div class="skin-sub">DESIGN</div>
+                        <div class="design-grid" id="design-grid"></div>
+                        <div class="skin-sub">COULEUR</div>
                         <div class="skin-grid" id="skin-grid"></div>
                     </div>
                     <span class="lang-icon" onclick="toggleLangMenu(event)">🌍</span>
@@ -836,7 +1002,7 @@
                         </div>
                     </div>
 
-                    <a href="index.html" download="Shnopia Light Engine V8.6.html" id="download-link" class="action-box" onclick="triggerDownload(this);">
+                    <a href="index.html" download="Shnopia Light Engine V8.7.html" id="download-link" class="action-box" onclick="triggerDownload(this);">
                         <span class="box-title" data-tr="DL_TITLE">TÉLÉCHARGER L'APP</span>
                         <span class="box-sub">VERSION OFFLINE</span>
                     </a>
@@ -864,6 +1030,8 @@
        const CUSTOM_FONTS = [
             "https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap",
             "https://fonts.googleapis.com/css2?family=Orbitron:wght@500;900&display=swap",
+            /* V8.7 : polices des designs */
+            "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Oswald:wght@400;600&family=Inter:wght@400;600;700&family=Poppins:wght@400;600&family=Saira+Condensed:wght@500;700&family=Saira+Stencil+One&display=swap",
             "https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Press+Start+2P&family=Lobster&family=Pacifico&family=Bangers&family=Creepster&family=Monoton&family=Audiowide&family=Syncopate&family=VT323&family=Righteous&family=Fredoka+One&family=Luckiest+Guy&family=Russo+One&family=Special+Elite&family=Wallpoet&display=swap"
        ];
 
@@ -981,6 +1149,8 @@
 
         // UTILS
         function hexToRgb(hex) { var result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex); return result ? { r: parseInt(result[1], 16), g: parseInt(result[2], 16), b: parseInt(result[3], 16) } : {r:0,g:0,b:0}; }
+        /* V8.7 : saisie hexa : accepte #F80 (3 chiffres) ; renvoie null si la saisie n'est pas une couleur */
+        function parseHexInput(txt) { let h = String(txt || '').trim().replace(/^#/, ''); if (/^[a-f\d]{3}$/i.test(h)) h = h.split('').map(ch => ch + ch).join(''); return /^[a-f\d]{6}$/i.test(h) ? hexToRgb('#' + h) : null; }
         function rgbToHex(r,g,b) { return "#" + ((1<<24)+(Math.round(r)<<16)+(Math.round(g)<<8)+Math.round(b)).toString(16).slice(1).toUpperCase(); }
         function hslToRgb(h,s,l){ l/=100; s/=100; let k=n=>(n+h/30)%12, a=s*Math.min(l,1-l), f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1))); return [f(0)*255,f(8)*255,f(4)*255]; }
         function rgbToHsv(r, g, b) { r/=255, g/=255, b/=255; var max=Math.max(r, g, b), min=Math.min(r, g, b); var h, s, v=max; var d=max-min; s=max==0?0:d/max; if(max==min){h=0;}else{switch(max){case r:h=(g-b)/d+(g<b?6:0);break;case g:h=(b-r)/d+2;break;case b:h=(r-g)/d+4;break;}h/=6;} return { h: h * 360, s: s * 100, v: v * 100 }; }
@@ -1547,7 +1717,7 @@ const noise = (x, y) => {
                     if(state.textEffect === "NONE") { textCtx.fillText(lineText, x, y); }
                     else if(state.textEffect === "NEON") { textCtx.shadowBlur = 20 * lvl + 5; textCtx.shadowColor = state.textColor; textCtx.fillStyle = "#ffffff"; textCtx.fillText(lineText, x, y); textCtx.shadowBlur = 0; }
                     else if(state.textEffect === "GLITCH") { if(Math.random() < lvl) { textCtx.fillStyle = "red"; textCtx.fillText(lineText, x + (Math.random()-0.5)*10*lvl, y); textCtx.fillStyle = "blue"; textCtx.fillText(lineText, x, y + (Math.random()-0.5)*10*lvl); } textCtx.fillStyle = state.textColor; textCtx.fillText(lineText, x, y); }
-                    else if(state.textEffect === "WAVE") { textCtx.fillStyle = state.textColor; for (let i = 0; i < lineText.length; i++) { const char = lineText[i]; const yOff = Math.sin(tt*5 + i*0.5 + index) * (50 * lvl); textCtx.fillText(char, x + (i*fontSize*0.6), y + yOff); } }
+                    else if(state.textEffect === "WAVE") { textCtx.fillStyle = state.textColor; let cx = x; for (let i = 0; i < lineText.length; i++) { const char = lineText[i]; const yOff = Math.sin(tt*5 + i*0.5 + index) * (50 * lvl); textCtx.fillText(char, cx, y + yOff); cx += textCtx.measureText(char).width; } /* V8.7 : lettres espacées selon leur vraie largeur */ }
                     else if(state.textEffect === "TYPE") { const len = Math.floor(lineText.length * ((Math.sin(tt)+1)/2)); textCtx.fillText(lineText.substring(0, len), x, y); }
                     else if(state.textEffect === "STROKE") { textCtx.lineWidth = 2 + 5*lvl; textCtx.strokeStyle = state.textColor; textCtx.strokeText(lineText, x, y); }
                     else if(state.textEffect === "MIRROR") { textCtx.fillText(lineText, x, y); textCtx.save(); textCtx.scale(1, -1); textCtx.globalAlpha = 0.3; textCtx.fillText(lineText, x, -y + (fontSize*0.8)); textCtx.restore(); }
@@ -1576,7 +1746,7 @@ const noise = (x, y) => {
         };
         
         window.setEffect = (id, el) => { 
-            if (id === 0) { activateStatic('WHEEL'); } 
+            if (id === 0) { activateStatic(lastStaticMode); } /* V8.7 : revient au blanc si on était en blanc */
             else { 
                 state.fxMode = id; state.mode = 'FX'; 
                 document.querySelectorAll('.fx-card').forEach(c => c.classList.remove('active')); el.classList.add('active'); 
@@ -1687,7 +1857,9 @@ const noise = (x, y) => {
             } else { if(displayMat) displayMat.innerText = "N/A"; if(displayCells) displayCells.innerText = "N/A"; }
         }
 
+        let lastStaticMode = 'WHEEL';
         window.activateStatic = (mode) => {
+            if (mode === 'WHEEL' || mode === 'CCT') lastStaticMode = mode;
             state.fxMode = 0; state.mode = mode; 
             document.querySelectorAll('.fx-card').forEach(c => c.classList.remove('active'));
             if(document.getElementById('fx-static')) document.getElementById('fx-static').classList.add('active');
@@ -1918,7 +2090,8 @@ const noise = (x, y) => {
             updateCursorVisuals(); activateStatic('WHEEL'); updateRangeStyle(e.target);
         };
         
-        document.getElementById('input-kelvin').oninput = e => { state.kelvin = parseInt(e.target.value); updateCCT(); updateRangeStyle(e.target); };
+        document.getElementById('input-kelvin').oninput = e => { state.kelvin = parseInt(e.target.value); updateCCT(); updateRangeStyle(e.target);
+            document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', parseInt(b.innerText) === state.kelvin)); /* V8.7 */ };
         document.getElementById('input-tint').oninput = e => { state.tint = Number(e.target.value); updateCCT(); updateRangeStyle(e.target); };
         
         function updateCCT() {
@@ -1939,7 +2112,7 @@ const noise = (x, y) => {
             updateRangeStyle(document.getElementById('input-white-r')); updateRangeStyle(document.getElementById('input-white-g')); updateRangeStyle(document.getElementById('input-white-b'));
         }
         ['input-white-r', 'input-white-g', 'input-white-b'].forEach(id => document.getElementById(id).addEventListener('input', updateFromWhiteRGB));
-        document.getElementById('hex-input-white').addEventListener('change', e => { let hex = e.target.value; if(!hex.startsWith('#')) hex='#'+hex; const rgb = hexToRgb(hex); state.whiteRgb = rgb; updateWhiteUI(rgb); activateStatic('CCT'); });
+        document.getElementById('hex-input-white').addEventListener('change', e => { const rgb = parseHexInput(e.target.value); if (!rgb) { const w = state.whiteRgb; e.target.value = rgbToHex(w.r, w.g, w.b); return; } state.whiteRgb = rgb; updateWhiteUI(rgb); activateStatic('CCT'); });
 
         function updateRGBInputs(rgb) { 
             // FIX: On vérifie si la valeur est définie au lieu d'utiliser "||" qui rejette le 0
@@ -2073,8 +2246,9 @@ const noise = (x, y) => {
         let isWheelDrag = false;
                
         hexInput.addEventListener('change', (e) => {
-            let hex = e.target.value; if(!hex.startsWith('#')) hex = '#' + hex;
-            const rgb = hexToRgb(hex); document.getElementById('input-r').value = rgb.r; document.getElementById('input-g').value = rgb.g; document.getElementById('input-b').value = rgb.b;
+            const rgb = parseHexInput(e.target.value);
+            if (!rgb) { const cur = hsvToRgb(state.hue, state.sat, state.val); e.target.value = rgbToHex(cur[0], cur[1], cur[2]); return; } /* V8.7 : saisie invalide = on remet la couleur actuelle */
+            document.getElementById('input-r').value = rgb.r; document.getElementById('input-g').value = rgb.g; document.getElementById('input-b').value = rgb.b;
             updateFromRGB(); activateStatic('WHEEL');
         });
         
@@ -2094,6 +2268,14 @@ const noise = (x, y) => {
         });
         window.addEventListener('mousemove', e => { if(isDrag){ panel.style.left=(initL+(e.clientX-startX))+'px'; panel.style.top=(initT+(e.clientY-startY))+'px'; } });
         window.addEventListener('mouseup', ()=> { if(isDrag) { isDrag=false; setTimeout(() => { panel.style.transition = 'opacity 0.3s, transform 0.3s'; }, 50); } });
+        /* V8.7 : même chose au doigt (tablettes) */
+        handle.addEventListener('touchstart', e => {
+            const t = e.touches[0]; isDrag = true; startX = t.clientX; startY = t.clientY; panel.style.transition = 'none';
+            const r = panel.getBoundingClientRect(); panel.style.left = r.left + 'px'; panel.style.top = r.top + 'px'; panel.style.transform = 'none'; initL = r.left; initT = r.top;
+            e.preventDefault();
+        }, { passive: false });
+        window.addEventListener('touchmove', e => { if (isDrag && e.touches[0]) { e.preventDefault(); panel.style.left = (initL + (e.touches[0].clientX - startX)) + 'px'; panel.style.top = (initT + (e.touches[0].clientY - startY)) + 'px'; } }, { passive: false });
+        window.addEventListener('touchend', () => { if (isDrag) { isDrag = false; setTimeout(() => { panel.style.transition = 'opacity 0.3s, transform 0.3s'; }, 50); } });
 
         function initSliderStyles() { document.querySelectorAll('input[type=range]').forEach(el => updateRangeStyle(el)); }
 
@@ -2136,6 +2318,7 @@ const noise = (x, y) => {
             document.getElementById('input-text-font').value = state.textFont; document.getElementById('input-text-effect').value = state.textEffect;
             const textLvlInput = document.getElementById('input-text-fx-lvl'); textLvlInput.value = state.textFxLvl; updateTextSlider();
             
+            document.getElementById('btn-blackout').classList.toggle('active', !!state.blackout); /* V8.7 */
             const textToggle = document.getElementById('btn-text-toggle');
             if(state.textOn) { textToggle.innerText = DICT[CURRENT_LANG].TEXT_ON; textToggle.classList.add('active'); } 
             else { textToggle.innerText = DICT[CURRENT_LANG].TEXT_OFF; textToggle.classList.remove('active'); }
@@ -2348,7 +2531,37 @@ const noise = (x, y) => {
             document.querySelectorAll('.skin-opt').forEach((el, k) => el.classList.toggle('active', k === i));
             initSliderStyles();
         }
+        /* ===== V8.7 : DESIGNS (forme de l'interface), combinables avec les 20 couleurs ===== */
+        const DESIGNS = [
+            { id: 'shnopia',  n: 'SHNOPIA',            d: "LCD néon d'origine",        col: 0 },
+            { id: 'regie',    n: 'CONSOLE DE RÉGIE',   d: 'touches et faders pro',     col: 1 },
+            { id: 'retro',    n: 'RÉTRO ANALOGIQUE',   d: 'bois, crème, boutons ronds', col: 1 },
+            { id: 'cyber',    n: 'CYBERPUNK',          d: 'coins coupés, double néon', col: 4 },
+            { id: 'minimal',  n: 'MINIMAL',            d: 'épuré, pastilles',          col: 2 },
+            { id: 'verre',    n: 'VERRE',              d: 'translucide et flou',       col: 17 },
+            { id: 'terminal', n: 'TERMINAL',           d: 'écran cathodique',          col: 0 },
+            { id: 'clap',     n: 'CLAP DE CINÉMA',     d: 'noir et blanc, gros titres', col: 8 },
+            { id: 'atelier',  n: 'ATELIER MACHINERIE', d: 'acier riveté, voyants',     col: 7 },
+            { id: 'jour',     n: 'PLEIN JOUR',         d: 'fond clair, au soleil',     col: 14 }
+        ];
+        let currentDesign = 'shnopia';
+        function applyDesign(id, withColor) {
+            const ds = DESIGNS.find(x => x.id === id) || DESIGNS[0];
+            currentDesign = ds.id;
+            if (ds.id === 'shnopia') delete document.body.dataset.design; else document.body.dataset.design = ds.id;
+            try { localStorage.setItem('sle_design', ds.id); } catch (e) {}
+            document.querySelectorAll('.design-opt').forEach(el => el.classList.toggle('active', el.dataset.id === ds.id));
+            if (withColor) applySkin(ds.col);
+            setTimeout(updateCursorVisuals, 60); /* la roue peut changer de taille */
+        }
         function buildSkinMenu() {
+            const dg = document.getElementById('design-grid'); dg.innerHTML = '';
+            DESIGNS.forEach(ds => {
+                const o = document.createElement('div'); o.className = 'design-opt' + (ds.id === currentDesign ? ' active' : ''); o.dataset.id = ds.id;
+                o.innerHTML = `<b>${ds.n}</b><i>${ds.d}</i>`;
+                o.onclick = (e) => { e.stopPropagation(); applyDesign(ds.id, true); };
+                dg.appendChild(o);
+            });
             const grid = document.getElementById('skin-grid'); grid.innerHTML = '';
             SKINS.forEach((sk, i) => {
                 const o = document.createElement('div'); o.className = 'skin-opt' + (i === currentSkin ? ' active' : '');
@@ -2400,7 +2613,7 @@ const noise = (x, y) => {
         function resetSetup() {
             const msg = (CURRENT_LANG === 'EN') ? 'Erase all your saved settings, pads and memories?' : 'Effacer tous tes réglages, pads et mémoires enregistrés ?';
             if (!confirm(msg)) return;
-            try { localStorage.removeItem(SETUP_KEY); localStorage.removeItem('sle_skin'); } catch (e) {}
+            try { localStorage.removeItem(SETUP_KEY); localStorage.removeItem('sle_skin'); localStorage.removeItem('sle_design'); } catch (e) {}
             window.removeEventListener('pagehide', saveSetup);
             clearInterval(setupInterval);
             location.reload();
@@ -2408,7 +2621,8 @@ const noise = (x, y) => {
 
         initMatrixPads(); updateMatrixDisplays(); initLiveGrid();
         try { currentSkin = parseInt(localStorage.getItem('sle_skin') || '0', 10) || 0; } catch (e) {}
-        buildSkinMenu(); applySkin(currentSkin);
+        try { currentDesign = localStorage.getItem('sle_design') || 'shnopia'; } catch (e) {}
+        buildSkinMenu(); applySkin(currentSkin); applyDesign(currentDesign, false);
         if (!restoreSetup()) autoSelectRatio();
         const setupInterval = setInterval(saveSetup, 2000);
         window.addEventListener('pagehide', saveSetup);

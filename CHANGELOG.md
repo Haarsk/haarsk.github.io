@@ -1,5 +1,18 @@
 # Shnopia Light Engine — journal des versions
 
+## V8.7 (branche de travail, pas encore en ligne)
+
+**Nouveau**
+- 10 designs complets en plus des 20 couleurs (bouton 🎨 « Thèmes ») : Shnopia (d'origine), Console de régie, Rétro analogique, Cyberpunk, Minimal, Verre, Terminal, Clap de cinéma, Atelier machinerie, Plein jour. Chaque design change les polices, la forme des boutons et des curseurs, les onglets, les bordures et les textures. Choisir un design lui donne sa couleur conseillée, que tu peux ensuite changer. Les fonctions ne changent pas.
+
+**Corrigé**
+- Couleur tapée en 3 chiffres (#F80) : donnait du noir. Une saisie qui n'est pas une couleur est maintenant refusée au lieu de passer au noir.
+- Le bouton BLACKOUT restait allumé (ou éteint) à tort après le rappel d'un pad ou d'un code.
+- Tablette : le panneau ne se déplaçait pas au doigt.
+- La carte STATIC revenait toujours à la couleur, même quand on était en blanc.
+- Les boutons Kelvin restaient allumés après avoir bougé le curseur.
+- Effet de texte WAVE : les lettres se chevauchaient avec certaines polices.
+
 ## V8.6 (branche de travail, pas encore en ligne)
 
 **Nouveau**
