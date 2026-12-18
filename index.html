@@ -3,10 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Professional Screen Light | SLE V8.5</title>
+    <title>Professional Screen Light | SLE V8.8</title>
     <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&family=Orbitron:wght@500;900&family=Black+Ops+One&display=swap" rel="stylesheet">
  
     <script src="presets.js"></script>
+    <!-- V8.8 : module de langues commun UCineGrip (9 langues, traductions à part dans langues/sle.<code>.js) -->
+    <script src="langues/langues.js" data-textes="langues/sle" data-globe="non"></script>
     <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "c5c00e171f1d4a658a383cb6c76d7ec2"}'></script><!-- End Cloudflare Web Analytics -->
 <style>
         /* CORE VARIABLES */
@@ -15,11 +17,35 @@
             --accent: #f5a623; 
             --text: #e0e0e0; 
             --danger: #ff0000; 
-            --success: #00ff00; 
-            --lcd-bg: #001100; 
-            --lcd-off: #003300; 
-            --lcd-on: #33ff33; 
+            --success: var(--glow); 
+            --lcd-bg: var(--bg1); 
+            --lcd-off: var(--line2); 
+            --lcd-on: #33ff33;
+            /* V8.6 : SKINS. Toutes les couleurs de l'interface passent par ces variables
+               (valeurs par défaut = skin d'origine vert Shnopia). applySkin() les remplace. */
+            --glow: #00ff00; --glow-rgb: 0, 255, 0;
+            --bg1: #001100; --bg2: #002200; --bg3: #051105; --bg4: #020a02;
+            --line: #004400; --line2: #003300; --mid: #005500;
+            --txt2: #008800; --txt: #00aa00;
         }
+        /* V8.6 : menu des skins */
+        .skin-icon { font-size: 18px; margin-right: 10px; cursor: pointer; transition: transform 0.2s; }
+        .skin-icon:hover { transform: scale(1.2); }
+        #skin-menu { position: absolute; top: 46px; right: 10px; width: 290px; max-width: 92vw; background: var(--bg2); border: 1px solid var(--glow); border-radius: 6px; display: none; z-index: 3000; box-shadow: 0 5px 25px rgba(0,0,0,0.9); padding: 8px; }
+        #skin-menu.show { display: block; }
+        .skin-menu-title { font-family: 'Orbitron'; font-size: 10px; color: var(--lcd-on); text-align: center; margin-bottom: 6px; letter-spacing: 1px; }
+        .skin-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+        .skin-opt { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 2px; border: 1px solid #333; border-radius: 4px; cursor: pointer; background: #000; }
+        .skin-opt:hover { border-color: #fff; }
+        .skin-opt.active { border: 2px solid #fff; box-shadow: 0 0 8px #fff; }
+        .skin-dot { width: 22px; height: 22px; border-radius: 50%; }
+        body.skin-noglow * { text-shadow: none !important; }
+        @media (max-width: 480px) {
+            .header-controls .skin-icon, .header-controls .lang-icon { font-size: 16px; margin-right: 6px; }
+            .header-controls .header-preview-box { width: 60px; margin-right: 6px; }
+            .header-controls .hide-btn { width: 66px; }
+        }
+        .skin-name { font-family: 'Orbitron'; font-size: 7px; color: #ccc; text-align: center; line-height: 1.1; }
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #000; font-family: 'Roboto Mono', monospace; color: var(--text); user-select: none; -webkit-user-select: none; overscroll-behavior: none; }
 
@@ -41,12 +67,12 @@
             flex-wrap: wrap; justify-content: center;
         }
         .intro-lang-btn {
-            font-family: 'Orbitron'; font-size: 14px; color: #004400; 
-            border: 1px solid #004400; background: #001100; padding: 5px 10px; 
+            font-family: 'Orbitron'; font-size: 14px; color: var(--line); 
+            border: 1px solid var(--line); background: var(--bg1); padding: 5px 10px; 
             cursor: pointer; border-radius: 4px; transition: 0.2s; font-weight: bold;
         }
         .intro-lang-btn:hover { color: #fff; border-color: #fff; transform: scale(1.1); }
-        .intro-lang-btn.active { color: var(--lcd-on); border-color: var(--lcd-on); box-shadow: 0 0 10px var(--lcd-on); background: #002200; }
+        .intro-lang-btn.active { color: var(--lcd-on); border-color: var(--lcd-on); box-shadow: 0 0 10px var(--lcd-on); background: var(--bg2); }
 
         .startup-box {
             background: var(--panel-bg); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
@@ -58,8 +84,8 @@
             pointer-events: none; 
             position: relative;
         }
-        .startup-box::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 5px; background: linear-gradient(90deg, #004400, var(--lcd-on), #004400); opacity: 0.5; }
-        .startup-box::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 2px; background: #004400; }
+        .startup-box::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 5px; background: linear-gradient(90deg, var(--line), var(--lcd-on), var(--line)); opacity: 0.5; }
+        .startup-box::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 2px; background: var(--line); }
 
         .startup-title {
             font-family: 'Orbitron'; font-size: 24px; color: var(--lcd-on);
@@ -102,75 +128,83 @@
 
         /* SCROLLBAR */
         .panel-content::-webkit-scrollbar { width: 8px; }
-        .panel-content::-webkit-scrollbar-track { background: #0a1a0a; border-left: 1px solid #333; }
+        .panel-content::-webkit-scrollbar-track { background: var(--bg3); border-left: 1px solid #333; }
         .panel-content::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; border: 1px solid #000; }
         .panel-content::-webkit-scrollbar-thumb:hover { background: var(--lcd-on); }
 
         /* HEADER */
-        .drag-bar { height: 15px; background: linear-gradient(to bottom, #1a2a1a, #0a1a0a); border-bottom: 1px solid #004400; cursor: grab; display: flex; justify-content: center; align-items: center; flex-shrink: 0; }
+        .drag-bar { height: 15px; background: linear-gradient(to bottom, var(--bg3), var(--bg3)); border-bottom: 1px solid var(--line); cursor: grab; display: flex; justify-content: center; align-items: center; flex-shrink: 0; }
         .drag-bar:active { cursor: grabbing; }
-        .grip-lines { width: 50px; height: 100%; background-image: repeating-linear-gradient(90deg, transparent, transparent 2px, #005500 2px, #005500 3px); opacity: 0.5; }
+        .grip-lines { width: 50px; height: 100%; background-image: repeating-linear-gradient(90deg, transparent, transparent 2px, var(--mid) 2px, var(--mid) 3px); opacity: 0.5; }
         .panel-header { 
             display: flex; justify-content: space-between; align-items: center; 
-            padding: 0 15px; background: #051105; border-bottom: 1px solid #004400; 
+            padding: 0 15px; background: var(--bg3); border-bottom: 1px solid var(--line); 
             flex-shrink: 0; height: 50px; 
         }
         .app-title { font-family: 'Orbitron'; font-weight: 900; font-size: 14px; letter-spacing: 1px; color: var(--lcd-on); text-shadow: 0 0 5px var(--lcd-on); margin-right: auto; }
         
         .header-controls { display: flex; align-items: center; }
-        .lang-icon { font-size: 18px; margin-right: 10px; cursor: pointer; text-shadow: 0 0 5px #0f0; transition: transform 0.2s; position: relative; }
+        .lang-icon { font-size: 18px; margin-right: 10px; cursor: pointer; text-shadow: 0 0 5px var(--glow); transition: transform 0.2s; position: relative; }
         .lang-icon:hover { transform: scale(1.2); }
         
-        #lang-menu { position: absolute; top: 40px; right: 100px; background: #002200; border: 1px solid #0f0; border-radius: 4px; display: none; flex-direction: column; z-index: 3000; box-shadow: 0 5px 15px rgba(0,0,0,0.8); }
+        #lang-menu { position: absolute; top: 40px; right: 100px; background: var(--bg2); border: 1px solid var(--glow); border-radius: 4px; display: none; flex-direction: column; z-index: 3000; box-shadow: 0 5px 15px rgba(0,0,0,0.8); }
         #lang-menu.show { display: flex; }
-        .lang-option { padding: 8px 15px; color: #fff; font-family: 'Orbitron'; font-size: 10px; cursor: pointer; border-bottom: 1px solid #004400; text-align: left; }
-        .lang-option:hover { background: #004400; color: #0f0; }
+        /* V8.8 : globe commun UCineGrip, en petit dans l'en-tête ; en arabe seule l'écriture change de sens */
+        html[dir=rtl] body { direction: ltr; }
+        #lg-slot .ugt-lang-btn { min-height: 26px; padding: 0 7px; gap: 4px; font-size: 10px; border-width: 1px; color: var(--lcd-on); background: var(--bg2); }
+        #lg-slot .ugt-lang-btn svg { width: 15px; height: 15px; }
+        #lg-slot .ugt-lang-menu { position: fixed; top: 50%; left: 50%; inset-inline-end: auto; transform: translate(-50%,-50%); max-height: 84vh; }
+        #intro-lang-bar .ugt-lang { margin-top: 12px; }
+        #intro-lang-bar .ugt-lang-menu { inset-inline-end: auto; left: 50%; transform: translateX(-50%); }
+        body.lg-commun .lang-icon, body.lg-commun .intro-lang-btn { display: none; }
+        .lang-option { padding: 8px 15px; color: #fff; font-family: 'Orbitron'; font-size: 10px; cursor: pointer; border-bottom: 1px solid var(--line); text-align: left; }
+        .lang-option:hover { background: var(--line); color: var(--glow); }
 
         .header-preview-box { 
             height: 46px; width: 82px; background: #000; 
-            border: 1px solid #00ff00; border-radius: 3px; margin-right: 10px; 
+            border: 1px solid var(--glow); border-radius: 3px; margin-right: 10px; 
             cursor: pointer; overflow: hidden; 
         }
         #preview-canvas { width: 100%; height: 100%; display: block; object-fit: contain; }
         
         .hide-btn { 
             width: 82px; height: 46px; display: flex; justify-content: center; align-items: center; padding: 0;
-            background: #002200; border: 1px solid #005500; color: #00aa00; 
+            background: var(--bg2); border: 1px solid var(--mid); color: var(--txt); 
             font-family: 'Orbitron'; font-size: 10px; font-weight: bold; 
             border-radius: 3px; cursor: pointer; 
         }
 
         /* TABS */
-        .tabs { display: flex; background: #051105; flex-shrink: 0; border-bottom: 1px solid #004400; overflow-x: auto; height: 36px; }
+        .tabs { display: flex; background: var(--bg3); flex-shrink: 0; border-bottom: 1px solid var(--line); overflow-x: auto; height: 36px; }
         .tabs::-webkit-scrollbar { display: none; }
-        .tab-btn { flex: 1; padding: 0 5px; min-width: 50px; background: transparent; border: none; color: #006600; font-family: inherit; font-weight: bold; font-size: 10px; cursor: pointer; border-bottom: 3px solid transparent; border-top: 3px solid transparent; transition: 0.2s; white-space: nowrap; }
-        .tab-btn.active { color: var(--lcd-on); text-shadow: 0 0 3px var(--lcd-on); border-bottom: 3px solid var(--lcd-on); border-top: 3px solid var(--lcd-on); background: #002200; }
+        .tab-btn { flex: 1; padding: 0 5px; min-width: 50px; background: transparent; border: none; color: var(--txt2); font-family: inherit; font-weight: bold; font-size: 10px; cursor: pointer; border-bottom: 3px solid transparent; border-top: 3px solid transparent; transition: 0.2s; white-space: nowrap; }
+        .tab-btn.active { color: var(--lcd-on); text-shadow: 0 0 3px var(--lcd-on); border-bottom: 3px solid var(--lcd-on); border-top: 3px solid var(--lcd-on); background: var(--bg2); }
 
         /* CONTENT & CONTROLS */
-        .panel-content { flex: 1; padding: 15px; display: none; flex-direction: column; overflow-y: auto; background: #020a02; min-height: 0; }
+        .panel-content { flex: 1; padding: 15px; display: none; flex-direction: column; overflow-y: auto; background: var(--bg4); min-height: 0; }
         .panel-content.visible { display: flex; }
 
         .control-group { margin-bottom: 12px; flex-shrink: 0; }
-        .label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-size: 9px; color: #00aa00; font-weight: bold; font-family: 'Orbitron'; }
+        .label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-size: 9px; color: var(--txt); font-weight: bold; font-family: 'Orbitron'; }
         
         .lcd-input {
             background: var(--lcd-bg); color: var(--lcd-on);
             font-family: 'Orbitron', monospace; font-size: 10px;
-            padding: 2px 6px; border-radius: 2px; border: 1px solid #004400;
-            box-shadow: inset 0 0 5px rgba(0, 255, 0, 0.2);
+            padding: 2px 6px; border-radius: 2px; border: 1px solid var(--line);
+            box-shadow: inset 0 0 5px rgba(var(--glow-rgb), 0.2);
             width: 50px; text-align: right; letter-spacing: 1px;
             -moz-appearance: textfield; 
         }
         .lcd-input::-webkit-outer-spin-button, .lcd-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-        .lcd-input:focus { outline: 1px solid var(--lcd-on); background: #002200; }
+        .lcd-input:focus { outline: 1px solid var(--lcd-on); background: var(--bg2); }
 
         .color-r { color: #ff3333 !important; border-color: #ff3333 !important; text-shadow: 0 0 2px #500; }
-        .color-g { color: #33ff33 !important; border-color: #33ff33 !important; text-shadow: 0 0 2px #050; }
+        .color-g { color: #33ff33 !important; border-color: #33ff33 !important; text-shadow: 0 0 2px var(--mid); }
         .color-b { color: #3388ff !important; border-color: #3388ff !important; text-shadow: 0 0 2px #005; }
 
         input[type=range] { 
             -webkit-appearance: none; width: 100%; background: transparent; margin: 0; touch-action: none; display: block; height: 24px; cursor: pointer; 
-            border: 1px solid var(--lcd-on); background-color: var(--lcd-bg); border-radius: 2px; box-shadow: 0 0 5px rgba(51, 255, 51, 0.1); padding: 0; 
+            border: 1px solid var(--lcd-on); background-color: var(--lcd-bg); border-radius: 2px; box-shadow: 0 0 5px rgba(var(--glow-rgb), 0.1); padding: 0; 
             background-repeat: no-repeat; 
         }
         input[type=range]:focus { outline: none; }
@@ -190,20 +224,20 @@
 
         /* BUTTONS */
         .momentary-btn {
-            background: #002200; color: #00aa00; border: 1px solid #005500;
+            background: var(--bg2); color: var(--txt); border: 1px solid var(--mid);
             font-family: 'Orbitron'; font-weight: bold; cursor: pointer; border-radius: 3px; 
             font-size: 10px; text-transform: uppercase; transition: 0.1s;
         }
-        .momentary-btn:hover { background: #003300; color: #fff; }
+        .momentary-btn:hover { background: var(--line2); color: #fff; }
         .momentary-btn:active { 
-            background: #00ff00 !important; color: #000 !important; border-color: #fff !important; 
-            box-shadow: 0 0 15px #00ff00 !important; transform: scale(0.98);
+            background: var(--glow) !important; color: #000 !important; border-color: #fff !important; 
+            box-shadow: 0 0 15px var(--glow) !important; transform: scale(0.98);
         }
         .momentary-btn.mem-stored {
-            color: #00ff00 !important;
-            text-shadow: 0 0 8px #00ff00;
-            border-color: #005500;
-            box-shadow: inset 0 0 5px rgba(0, 255, 0, 0.2);
+            color: var(--glow) !important;
+            text-shadow: 0 0 8px var(--glow);
+            border-color: var(--mid);
+            box-shadow: inset 0 0 5px rgba(var(--glow-rgb), 0.2);
         }
 
         .preset-btn { 
@@ -216,7 +250,7 @@
         .k5600 { background-color: #ffffff; } .k6500 { background-color: #cfe7ff; }
 
         .preset-btn:hover { filter: brightness(1.2); }
-        .preset-btn.active { border: 2px solid #00ff00; box-shadow: 0 0 15px #00ff00, inset 0 0 5px #fff; transform: scale(1.05); z-index: 10; }
+        .preset-btn.active { border: 2px solid var(--glow); box-shadow: 0 0 15px var(--glow), inset 0 0 5px #fff; transform: scale(1.05); z-index: 10; }
 
         .activate-btn { width: 100%; padding: 8px; margin-top: 8px; font-size: 11px; flex-shrink: 0; }
         .recall-btn { width: 100%; padding: 6px; margin-top: 8px; font-size: 10px; flex-shrink: 0; }
@@ -226,12 +260,12 @@
         .blackout-btn { background: #300; color: #700; border: 1px solid #500; flex: 1.2; }
         .blackout-btn.active { background: var(--danger); color: white; border-color: #fff; box-shadow: 0 0 10px var(--danger); animation: pulse 0.5s infinite alternate; }
         
-        .fullscreen-btn { background: #002200; color: #050; border: 2px solid #050; flex: 1; transition: background 0.2s, color 0.2s; }
-        .fullscreen-btn.active { background: #006600 !important; color: #fff !important; border-color: #00ff00 !important; box-shadow: 0 0 15px #00ff00; text-shadow: 0 0 5px #fff; }
+        .fullscreen-btn { background: var(--bg2); color: var(--mid); border: 2px solid var(--mid); flex: 1; transition: background 0.2s, color 0.2s; }
+        .fullscreen-btn.active { background: var(--txt2) !important; color: #fff !important; border-color: var(--glow) !important; box-shadow: 0 0 15px var(--glow); text-shadow: 0 0 5px #fff; }
         
         @keyframes blink-3-times {
-            0%, 100% { background-color: #002200; border-color: #050; color: #050; }
-            50% { background-color: #00ff00; border-color: #fff; color: #000; box-shadow: 0 0 20px #00ff00; }
+            0%, 100% { background-color: var(--bg2); border-color: var(--mid); color: var(--mid); }
+            50% { background-color: var(--glow); border-color: #fff; color: #000; box-shadow: 0 0 20px var(--glow); }
         }
         .blink-trigger { animation: blink-3-times 0.4s 3 forwards; }
 
@@ -244,49 +278,49 @@
         .wheel-container::after { content: ''; position: absolute; top:0; left:0; width:100%; height:100%; border-radius: 50%; background: radial-gradient(circle, white 0%, transparent 70%); pointer-events: none; }
         .wheel-cursor { position: absolute; width: 14px; height: 14px; border: 2px solid #000; background: rgba(255,255,255,0.8); border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; box-shadow: 0 0 5px #000; }
         .rgb-section { margin-top: 10px; }
-        .hex-input { width: 100%; text-align: center; font-family: 'Roboto Mono'; font-weight: bold; font-size: 14px; background: #002200; color: var(--lcd-on); padding: 6px; margin-top: 4px; border-radius: 2px; border: 1px solid #005500; text-transform: uppercase; margin-bottom: 10px; letter-spacing: 2px; }
+        .hex-input { width: 100%; text-align: center; font-family: 'Roboto Mono'; font-weight: bold; font-size: 14px; background: var(--bg2); color: var(--lcd-on); padding: 6px; margin-top: 4px; border-radius: 2px; border: 1px solid var(--mid); text-transform: uppercase; margin-bottom: 10px; letter-spacing: 2px; }
 
         .memory-section { margin-top: auto; padding-top: 10px; flex-shrink: 0; }
-        .memory-label { font-size: 8px; color: #008800; text-align: center; margin-bottom: 4px; font-family: 'Orbitron'; }
+        .memory-label { font-size: 8px; color: var(--txt2); text-align: center; margin-bottom: 4px; font-family: 'Orbitron'; }
         .memory-row { display: flex; gap: 6px; justify-content: space-between; height: 60px; }
         .memory-slot { flex: 1; display: flex; flex-direction: column; height: 100%; position: relative; }
-        .memory-display-box { width: 100%; height: 100%; border: 1px solid #004400; border-radius: 4px; cursor: pointer; background: #001100; box-shadow: inset 0 0 5px rgba(0,0,0,0.5); transition: border-color 0.2s; }
+        .memory-display-box { width: 100%; height: 100%; border: 1px solid var(--line); border-radius: 4px; cursor: pointer; background: var(--bg1); box-shadow: inset 0 0 5px rgba(0,0,0,0.5); transition: border-color 0.2s; }
         .memory-display-box:active { border-color: #fff; transform: scale(0.98); }
         
         /* NOUVEAU BOUTON SAVE GLOBAL */
-        .global-save-btn { height: 100%; width: 100%; border-color: #f5a623; color: #f5a623; font-size: 10px; border-radius: 4px; background: #002200; border-style: solid; border-width: 1px; font-family: 'Orbitron'; font-weight: bold; cursor: pointer; }
+        .global-save-btn { height: 100%; width: 100%; border-color: var(--accent); color: var(--accent); font-size: 10px; border-radius: 4px; background: var(--bg2); border-style: solid; border-width: 1px; font-family: 'Orbitron'; font-weight: bold; cursor: pointer; }
         .global-save-btn.saving-red { background: #ff0000 !important; color: #fff !important; border-color: #fff !important; box-shadow: 0 0 15px #ff0000; animation: pulse 0.5s infinite alternate; }
         
         /* LIVE PAGE */
         .live-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; flex: 1; overflow-y: auto; padding: 5px; align-content: start; }
         .live-slot { display: flex; flex-direction: column; gap: 2px; aspect-ratio: 1/1; position: relative; }
-        .live-pad { flex: 4; background: #001100; border: 1px solid #004400; border-radius: 4px; cursor: pointer; box-shadow: inset 0 0 10px rgba(0,0,0,0.8); position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        .live-pad { flex: 4; background: var(--bg1); border: 1px solid var(--line); border-radius: 4px; cursor: pointer; box-shadow: inset 0 0 10px rgba(0,0,0,0.8); position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
         .live-pad::after { content: ''; position: absolute; top:0; left:0; right:0; bottom:0; border: 1px solid transparent; transition: 0.2s; pointer-events: none; }
         .live-pad:active { transform: scale(0.98); border-color: #fff; }
-        .live-pad.active-preset { border: 2px solid #33ff33 !important; box-shadow: 0 0 25px #33ff33, inset 0 0 5px #33ff33 !important; z-index: 50; }
+        .live-pad.active-preset { border: 2px solid var(--lcd-on) !important; box-shadow: 0 0 25px var(--lcd-on), inset 0 0 5px var(--lcd-on) !important; z-index: 50; }
         .pad-video { width: 100%; height: 100%; object-fit: cover; opacity: 0.8; pointer-events: none; }
-        .empty-pad-text { font-size: 8px; color: #003300; font-family: 'Orbitron'; pointer-events: none; }
+        .empty-pad-text { font-size: 8px; color: var(--line2); font-family: 'Orbitron'; pointer-events: none; }
 
         /* FX GRIDS */
         .fx-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; flex: 1; overflow-y: auto; padding-right: 2px; align-content: start; min-height: 0; }
-        .fx-card { background: #001a00; border: 1px solid #003300; border-radius: 4px; padding: 0; text-align: center; cursor: pointer; height: 35px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #008800; }
+        .fx-card { background: var(--bg1); border: 1px solid var(--line2); border-radius: 4px; padding: 0; text-align: center; cursor: pointer; height: 35px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--txt2); }
         .fx-card span { font-size: 11px; font-weight: bold; text-transform: uppercase; line-height: 1; pointer-events: none; }
         .fx-card.active { background: var(--lcd-on); color: #000; border-color: var(--lcd-on); box-shadow: 0 0 10px var(--lcd-on); }
-        .palette-container { display: flex; gap: 4px; justify-content: space-between; background: #051105; padding: 4px; border-radius: 4px; border: 1px solid #004400; margin-top: 4px; flex-shrink: 0; }
+        .palette-container { display: flex; gap: 4px; justify-content: space-between; background: var(--bg3); padding: 4px; border-radius: 4px; border: 1px solid var(--line); margin-top: 4px; flex-shrink: 0; }
         .palette-item { display: flex; flex-direction: column; gap: 2px; align-items: center; flex: 1; cursor: pointer; }
-        .palette-toggle { width: 100%; height: 6px; background: #002200; border: 1px solid #004400; border-radius: 2px; pointer-events: none; }
-        .palette-toggle.active { background: #0f0; border-color: #0f0; box-shadow: 0 0 4px #0f0; }
-        .palette-display { width: 100%; height: 16px; border-radius: 2px; border: 1px solid #004400; pointer-events: none; }
+        .palette-toggle { width: 100%; height: 6px; background: var(--bg2); border: 1px solid var(--line); border-radius: 2px; pointer-events: none; }
+        .palette-toggle.active { background: var(--glow); border-color: var(--glow); box-shadow: 0 0 4px var(--glow); }
+        .palette-display { width: 100%; height: 16px; border-radius: 2px; border: 1px solid var(--line); pointer-events: none; }
 
         /* MATRIX */
-        .matrix-section { flex: 1; display: flex; flex-direction: column; gap: 10px; overflow: hidden; background: #051105; border: 1px solid #004400; border-radius: 4px; padding: 10px; }
+        .matrix-section { flex: 1; display: flex; flex-direction: column; gap: 10px; overflow: hidden; background: var(--bg3); border: 1px solid var(--line); border-radius: 4px; padding: 10px; }
         .mapping-list { flex: 1.5; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(5, 1fr); gap: 5px; overflow-y: auto; }
-        .map-btn { background: #002200; border: 1px solid #004400; color: #008800; padding: 0 5px; border-radius: 3px; font-size: 12px; cursor: pointer; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .map-btn { background: var(--bg2); border: 1px solid var(--line); color: var(--txt2); padding: 0 5px; border-radius: 3px; font-size: 12px; cursor: pointer; display: flex; flex-direction: column; justify-content: center; align-items: center; }
         .map-btn span { display: block; line-height: 1.1; font-weight: bold; }
-        .map-btn.active-map { background: #004400; color: #0f0; border-color: #0f0; box-shadow: 0 0 10px rgba(0,255,0,0.5); text-shadow: 0 0 2px #0f0; }
-        #matrix-off-btn.active-map { background: #002200 !important; color: #ff0000 !important; border-color: #ff0000 !important; box-shadow: 0 0 15px #ff0000 !important; animation: pulse 0.5s infinite alternate; }
-        .map-set-display { font-family: 'Orbitron'; color: #0f0; font-size: 9px; margin-top: 2px; }
-        .modifiers-container { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; border-top: 1px solid #004400; padding-top: 5px; }
+        .map-btn.active-map { background: var(--line); color: var(--glow); border-color: var(--glow); box-shadow: 0 0 10px rgba(var(--glow-rgb),0.5); text-shadow: 0 0 2px var(--glow); }
+        #matrix-off-btn.active-map { background: var(--bg2) !important; color: #ff0000 !important; border-color: #ff0000 !important; box-shadow: 0 0 15px #ff0000 !important; animation: pulse 0.5s infinite alternate; }
+        .map-set-display { font-family: 'Orbitron'; color: var(--glow); font-size: 9px; margin-top: 2px; }
+        .modifiers-container { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; border-top: 1px solid var(--line); padding-top: 5px; }
 
         /* TEXT */
         .text-input-wrapper { background: #fff; padding: 5px; border-radius: 4px; border: 1px solid #000; display: flex; flex-direction: column; }
@@ -300,24 +334,24 @@
             /* AJOUT : Centre le texte horizontalement dans la zone de saisie */
             text-align: center;
         }
-        .text-toggle-btn { width: 100%; padding: 10px; margin-top:10px; border-radius: 6px; background: #002200; color: #008800; border: 2px solid #004400; font-weight: bold; font-family: 'Orbitron'; font-size: 14px; cursor: pointer; transition: 0.2s; }
-        .text-toggle-btn.active { background: #004400; color: #0f0; border-color: #0f0; box-shadow: 0 0 10px rgba(0,255,0,0.5); }
-        .dropdown { width: 100%; background: #002200; color: #0f0; border: 1px solid #004400; padding: 5px; font-family: 'Roboto Mono'; font-size: 11px; border-radius: 3px; margin-top: 2px; }
+        .text-toggle-btn { width: 100%; padding: 10px; margin-top:10px; border-radius: 6px; background: var(--bg2); color: var(--txt2); border: 2px solid var(--line); font-weight: bold; font-family: 'Orbitron'; font-size: 14px; cursor: pointer; transition: 0.2s; }
+        .text-toggle-btn.active { background: var(--line); color: var(--glow); border-color: var(--glow); box-shadow: 0 0 10px rgba(var(--glow-rgb),0.5); }
+        .dropdown { width: 100%; background: var(--bg2); color: var(--glow); border: 1px solid var(--line); padding: 5px; font-family: 'Roboto Mono'; font-size: 11px; border-radius: 3px; margin-top: 2px; }
         
         /* FOOTER */
-        .panel-footer { padding: 10px 15px; background: #051105; border-top: 1px solid #004400; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+        .panel-footer { padding: 10px 15px; background: var(--bg3); border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
         .footer-buttons { display: flex; gap: 8px; height: 36px; }
         .led-btn { flex: 1; border-radius: 4px; font-weight: 900; cursor: pointer; text-transform: uppercase; font-size: 11px; letter-spacing: 1px; display: flex; align-items: center; justify-content: center; font-family: 'Orbitron'; text-align: center; }
-        .signature { text-align: center; font-size: 8px; color: #004400; margin-top: 2px; font-family: 'Orbitron'; opacity: 0.8; }
+        .signature { text-align: center; font-size: 8px; color: var(--line); margin-top: 2px; font-family: 'Orbitron'; opacity: 0.8; }
         
         /* HELP STYLES */
-        .help-signature { font-family: 'Orbitron'; font-size: 12px; color: var(--lcd-on); text-align: center; margin-bottom: 15px; border-bottom: 1px solid #004400; padding-bottom: 10px; }
-        .help-section { margin-bottom: 25px; border-bottom: 1px solid #003300; padding-bottom: 15px; }
-        .help-title { color: #fff; font-family: 'Orbitron'; font-size: 12px; margin-bottom: 8px; font-weight: 900; letter-spacing: 1px; text-shadow: 0 0 5px #005500; }
-        .help-text { font-size: 10px; color: #00aa00; line-height: 1.6; text-align: justify; font-family: 'Roboto Mono'; }
+        .help-signature { font-family: 'Orbitron'; font-size: 12px; color: var(--lcd-on); text-align: center; margin-bottom: 15px; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+        .help-section { margin-bottom: 25px; border-bottom: 1px solid var(--line2); padding-bottom: 15px; }
+        .help-title { color: #fff; font-family: 'Orbitron'; font-size: 12px; margin-bottom: 8px; font-weight: 900; letter-spacing: 1px; text-shadow: 0 0 5px var(--mid); }
+        .help-text { font-size: 10px; color: var(--txt); line-height: 1.6; text-align: justify; font-family: 'Roboto Mono'; }
         .help-text strong { color: var(--lcd-on); }
         
-        #help-content { margin-top: 50px; padding-top: 20px; border-top: 1px solid #003300; width: 100%; }
+        #help-content { margin-top: 50px; padding-top: 20px; border-top: 1px solid var(--line2); width: 100%; }
 
         /* MODALS */
         #modal-overlay { 
@@ -325,14 +359,14 @@
             display: none; justify-content: center; align-items: center; z-index: 3000; pointer-events: auto;
         }
         .modal-box { 
-            background: #002200; border: 2px solid var(--lcd-on); padding: 20px; border-radius: 8px; 
+            background: var(--bg2); border: 2px solid var(--lcd-on); padding: 20px; border-radius: 8px; 
             text-align: center; width: 80%; max-width: 300px; box-shadow: 0 0 20px var(--lcd-on);
         }
         .modal-title { font-family: 'Orbitron'; color: var(--lcd-on); margin-bottom: 15px; font-size: 14px; }
         .modal-input-row { display: flex; gap: 10px; justify-content: center; margin-bottom: 20px; }
         .modal-input-grp { display: flex; flex-direction: column; }
-        .modal-input-grp label { font-size: 9px; color: #00aa00; margin-bottom: 5px; }
-        .modal-input-grp input { width: 60px; padding: 5px; background: #000; border: 1px solid #005500; color: #0f0; text-align: center; }
+        .modal-input-grp label { font-size: 9px; color: var(--txt); margin-bottom: 5px; }
+        .modal-input-grp input { width: 60px; padding: 5px; background: #000; border: 1px solid var(--mid); color: var(--glow); text-align: center; }
         .modal-btn { padding: 8px 20px; background: var(--lcd-on); border: none; font-weight: bold; cursor: pointer; border-radius: 4px; }
 
         /* QR CODE */
@@ -343,16 +377,16 @@
             backdrop-filter: blur(5px);
         }
         .qr-box {
-            background: #001100; border: 2px solid var(--lcd-on);
+            background: var(--bg1); border: 2px solid var(--lcd-on);
             padding: 20px; border-radius: 10px; width: 90%; max-width: 400px;
             display: flex; flex-direction: column; align-items: center; gap: 15px;
-            box-shadow: 0 0 30px rgba(51, 255, 51, 0.2);
+            box-shadow: 0 0 30px rgba(var(--glow-rgb), 0.2);
             animation: slideIn 0.3s ease-out;
         }
         .qr-title { font-family: 'Orbitron'; color: var(--lcd-on); font-size: 16px; text-transform: uppercase; letter-spacing: 2px; text-shadow: 0 0 10px var(--lcd-on); }
         .code-textarea {
-            width: 100%; height: 60px; background: #002200; border: 1px solid #005500;
-            color: #0f0; font-family: 'Roboto Mono'; font-size: 10px; padding: 5px;
+            width: 100%; height: 60px; background: var(--bg2); border: 1px solid var(--mid);
+            color: var(--glow); font-family: 'Roboto Mono'; font-size: 10px; padding: 5px;
             border-radius: 4px; resize: none; word-break: break-all;
         }
         .qr-actions { display: flex; gap: 10px; width: 100%; }
@@ -365,37 +399,37 @@
         .help-container { display: flex; flex-direction: column; height: 100%; gap: 15px; padding-bottom: 5px; }
         .action-box {
             flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-            background: #001100; border-radius: 8px; border: 2px solid var(--lcd-on);
-            box-shadow: 0 0 15px rgba(51, 255, 51, 0.1); width: 100%; cursor: pointer;
+            background: var(--bg1); border-radius: 8px; border: 2px solid var(--lcd-on);
+            box-shadow: 0 0 15px rgba(var(--glow-rgb), 0.1); width: 100%; cursor: pointer;
             text-decoration: none; transition: 0.2s; position: relative; padding: 15px 10px; overflow: hidden;
         }
-        .action-box:hover { background: #002200; box-shadow: 0 0 30px rgba(51, 255, 51, 0.3); transform: scale(1.02); z-index: 10; }
+        .action-box:hover { background: var(--bg2); box-shadow: 0 0 30px rgba(var(--glow-rgb), 0.3); transform: scale(1.02); z-index: 10; }
         .action-box.flash { background: var(--lcd-on) !important; box-shadow: 0 0 60px var(--lcd-on) !important; border-color: #fff !important; }
         .action-box.flash span { color: #000 !important; text-shadow: none !important; }
         
         .box-title { 
-            font-family: 'Orbitron'; font-weight: 900; font-size: 14px; color: #00ff00; 
+            font-family: 'Orbitron'; font-weight: 900; font-size: 14px; color: var(--glow); 
             text-align: center; margin-bottom: 5px; pointer-events: none; 
-            text-shadow: 0 0 5px #00ff00, 0 0 15px #00ff00, 0 0 30px #00ff00;
+            text-shadow: 0 0 5px var(--glow), 0 0 15px var(--glow), 0 0 30px var(--glow);
             width: 100%; line-height: 1.2; text-transform: uppercase;
         }
         .box-sub { 
-            font-family: 'Orbitron'; font-weight: 900; font-size: 11px; color: #00ff00; 
+            font-family: 'Orbitron'; font-weight: 900; font-size: 11px; color: var(--glow); 
             text-align: center; pointer-events: none; letter-spacing: 1px; line-height: 1.4; width: 100%;
-            text-shadow: 0 0 5px #00ff00, 0 0 10px #00ff00; text-transform: uppercase;
+            text-shadow: 0 0 5px var(--glow), 0 0 10px var(--glow); text-transform: uppercase;
         }
 
         /* ROSSIGNOL BRANDING */
         .rossignol-header { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 5px; width: 100%; }
         .rossignol-title {
-            font-family: 'Orbitron'; font-weight: 900; font-size: 19px; color: #00ff00; 
-            text-shadow: 0 0 5px #00ff00, 0 0 15px #00ff00, 0 0 30px #00ff00; 
+            font-family: 'Orbitron'; font-weight: 900; font-size: 19px; color: var(--glow); 
+            text-shadow: 0 0 5px var(--glow), 0 0 15px var(--glow), 0 0 30px var(--glow); 
             text-align: center; white-space: nowrap; line-height: 1.2;
         }
-        .rossignol-icon { font-size: 20px; filter: drop-shadow(0 0 8px #00ff00); }
+        .rossignol-icon { font-size: 20px; filter: drop-shadow(0 0 8px var(--glow)); }
         .rossignol-neon-sub {
-            font-family: 'Orbitron'; font-weight: 900; font-size: 13px; color: #00ff00; 
-            text-shadow: 0 0 5px #00ff00, 0 0 10px #00ff00; display: block; 
+            font-family: 'Orbitron'; font-weight: 900; font-size: 13px; color: var(--glow); 
+            text-shadow: 0 0 5px var(--glow), 0 0 10px var(--glow); display: block; 
             margin-top: 4px; letter-spacing: 1px; text-decoration: none; text-transform: uppercase; 
         }
         @media (max-width: 600px) {
@@ -467,6 +501,169 @@
         .memory-label { display: none !important; } 
     }
 
+
+        /* ===================== V8.7 : DESIGNS =====================
+           Un design change la forme de l'interface (polices, boutons, curseurs, onglets,
+           bordures, textures) ; la couleur se choisit à part. Les fonctions ne changent pas. */
+        .design-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; margin-bottom: 8px; }
+        .design-opt { padding: 6px 4px; border: 1px solid #333; border-radius: 4px; cursor: pointer; background: #0c0c0c; text-align: center; }
+        .design-opt:hover { border-color: #fff; }
+        .design-opt.active { border: 2px solid #fff; box-shadow: 0 0 8px #fff; }
+        .design-opt b { display: block; font-size: 11px; color: #fff; letter-spacing: 0.5px; }
+        .design-opt i { display: block; font-style: normal; font-size: 7px; color: #999; font-family: 'Roboto Mono', monospace; margin-top: 2px; }
+        .skin-sub { font-family: 'Orbitron'; font-size: 8px; color: #aaa; margin: 6px 0 4px; letter-spacing: 1px; }
+        #skin-menu { max-height: 80vh; overflow-y: auto; }
+
+        /* ---------- 2. CONSOLE DE RÉGIE : pupitre lumière pro, gris mat, touches et faders ---------- */
+        body[data-design="regie"] .control-panel, body[data-design="regie"] .control-panel * { font-family: 'Barlow Condensed', 'Roboto Mono', sans-serif !important; letter-spacing: 0.5px; text-shadow: none !important; }
+        body[data-design="regie"] .control-panel { background: #1c1e21; border: 1px solid #3a3d42; border-radius: 4px; box-shadow: 0 20px 60px #000, inset 0 1px 0 #44484e; }
+        body[data-design="regie"] .panel-header, body[data-design="regie"] .tabs, body[data-design="regie"] .panel-footer { background: linear-gradient(#2a2d31, #222428); border-color: #111; }
+        body[data-design="regie"] .panel-content { background: #17191b; }
+        body[data-design="regie"] .tab-btn { margin: 4px 2px; border: 1px solid #111 !important; border-radius: 3px; background: linear-gradient(#3a3d42, #2b2e32); color: #aaa; font-size: 12px; box-shadow: 0 2px 0 #0b0c0d; }
+        body[data-design="regie"] .tab-btn.active { background: var(--glow); color: #000; box-shadow: inset 0 2px 4px rgba(0,0,0,0.4), 0 0 10px var(--glow); }
+        body[data-design="regie"] .momentary-btn, body[data-design="regie"] .fx-card, body[data-design="regie"] .map-btn, body[data-design="regie"] .global-save-btn { background: linear-gradient(#3a3d42, #2b2e32); border: 1px solid #0d0e0f; border-radius: 3px; color: #ddd; box-shadow: 0 3px 0 #0b0c0d, inset 0 1px 0 #50545a; }
+        body[data-design="regie"] .fx-card.active, body[data-design="regie"] .map-btn.active-map { background: linear-gradient(#4a4d52, #3a3d42); color: var(--glow); border-top: 3px solid var(--glow); }
+        body[data-design="regie"] .fx-card span { font-size: 13px; }
+        body[data-design="regie"] input[type=range] { height: 26px !important; border: 1px solid #000; border-radius: 2px; background-color: #0e0f10; }
+        body[data-design="regie"] input[type=range]::-webkit-slider-thumb { width: 22px; background: linear-gradient(90deg, #888, #ddd 45%, #222 50%, #ddd 55%, #888); border: 1px solid #000; border-radius: 2px; box-shadow: 0 2px 4px #000; }
+        body[data-design="regie"] .lcd-input { background: #050505; border-color: #333; font-family: 'Roboto Mono', monospace !important; }
+        body[data-design="regie"] .label-row { color: #999; font-size: 11px; }
+
+        /* ---------- 3. RÉTRO ANALOGIQUE : rack années 70, bois, crème, gros boutons ronds ---------- */
+        body[data-design="retro"] .control-panel, body[data-design="retro"] .control-panel * { font-family: 'Oswald', 'Roboto Mono', sans-serif !important; text-shadow: none !important; }
+        body[data-design="retro"] .control-panel { background: repeating-linear-gradient(90deg, #3b2414 0 6px, #43291a 6px 9px, #361f11 9px 14px); border: 6px solid #241509; border-radius: 14px; box-shadow: 0 20px 60px #000, inset 0 0 40px rgba(0,0,0,0.6); }
+        body[data-design="retro"] .panel-header, body[data-design="retro"] .panel-footer, body[data-design="retro"] .tabs { background: linear-gradient(#c9c2b0, #a9a291); border-color: #5a4630; }
+        body[data-design="retro"] .panel-header > div:first-child *, body[data-design="retro"] .panel-footer .label-row, body[data-design="retro"] .signature { color: #2b1d10 !important; }
+        body[data-design="retro"] .drag-bar { background: #241509; }
+        body[data-design="retro"] .panel-content { background: rgba(20, 12, 6, 0.55); }
+        body[data-design="retro"] .tab-btn { color: #4a3826; font-size: 12px; letter-spacing: 1px; }
+        body[data-design="retro"] .tab-btn.active { background: #2b1d10; color: var(--lcd-on); border-color: transparent !important; border-radius: 8px 8px 0 0; }
+        body[data-design="retro"] .momentary-btn, body[data-design="retro"] .fx-card, body[data-design="retro"] .map-btn, body[data-design="retro"] .global-save-btn { background: radial-gradient(circle at 35% 30%, #efe8d6, #c8bfa8 60%, #9c937d); color: #2b1d10; border: 1px solid #5a4630; border-radius: 18px; box-shadow: 0 3px 5px rgba(0,0,0,0.6); }
+        body[data-design="retro"] .fx-card.active, body[data-design="retro"] .map-btn.active-map { background: radial-gradient(circle at 35% 30%, #fff, var(--glow) 70%); color: #000; box-shadow: 0 0 14px var(--glow); }
+        body[data-design="retro"] input[type=range] { height: 12px !important; border-radius: 6px; border: 2px solid #1a0f06; margin: 6px 0 !important; }
+        body[data-design="retro"] input[type=range]::-webkit-slider-thumb { width: 26px; height: 26px; margin-top: -9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #bbb 50%, #555); border: 2px solid #1a0f06; box-shadow: 0 3px 6px #000; }
+        body[data-design="retro"] .lcd-input { background: #1a0f06; color: #ffb347; border-color: #5a4630; border-radius: 3px; }
+        body[data-design="retro"] .label-row { color: #e8dcc0; }
+        body[data-design="retro"] .live-pad, body[data-design="retro"] .memory-display-box { border-radius: 10px; border: 2px solid #241509; }
+
+        /* ---------- 4. CYBERPUNK : coins coupés, double néon, lignes d'écran ---------- */
+        body[data-design="cyber"] .control-panel, body[data-design="cyber"] .control-panel * { font-family: 'Audiowide', 'Orbitron', sans-serif !important; }
+        body[data-design="cyber"] .control-panel { border: 2px solid var(--glow); border-radius: 0; clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 26px 100%, 0 calc(100% - 26px)); box-shadow: none; }
+        body[data-design="cyber"] .control-panel::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(255,255,255,0.035) 0 1px, transparent 1px 3px); z-index: 50; }
+        body[data-design="cyber"] .tab-btn.active { background: var(--glow); color: #000; text-shadow: none; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+        body[data-design="cyber"] .momentary-btn, body[data-design="cyber"] .fx-card, body[data-design="cyber"] .map-btn, body[data-design="cyber"] .global-save-btn { border-radius: 0; clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px); border: 1px solid var(--glow); background: rgba(var(--glow-rgb), 0.06); }
+        body[data-design="cyber"] .fx-card.active, body[data-design="cyber"] .map-btn.active-map { background: var(--glow); color: #000; box-shadow: 0 0 20px var(--glow), 0 0 40px #ff00c8; }
+        body[data-design="cyber"] input[type=range] { border-radius: 0; height: 16px !important; box-shadow: 0 0 8px rgba(var(--glow-rgb), 0.6), 0 0 14px rgba(255, 0, 200, 0.35); }
+        body[data-design="cyber"] input[type=range]::-webkit-slider-thumb { width: 8px; background: #fff; box-shadow: 0 0 10px #fff, 0 0 20px #ff00c8; border: none; }
+        body[data-design="cyber"] .lcd-input { border-radius: 0; border-color: #ff00c8; color: #fff; text-shadow: 0 0 6px #ff00c8; }
+        body[data-design="cyber"] .label-row { color: #ff4fd8; letter-spacing: 2px; }
+        body[data-design="cyber"] .live-pad, body[data-design="cyber"] .memory-display-box { border-radius: 0; }
+
+        /* ---------- 5. MINIMAL : épuré, pastilles, aucun halo ---------- */
+        body[data-design="minimal"] .control-panel, body[data-design="minimal"] .control-panel * { font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif !important; text-shadow: none !important; letter-spacing: 0 !important; }
+        body[data-design="minimal"] .control-panel { background: rgba(16, 16, 18, 0.97); border: 1px solid #2a2a2e; border-radius: 18px; box-shadow: 0 30px 80px rgba(0,0,0,0.7); }
+        body[data-design="minimal"] .drag-bar { background: transparent; border: none; }
+        body[data-design="minimal"] .grip-lines { background: #444; height: 4px; width: 40px; border-radius: 2px; opacity: 1; }
+        body[data-design="minimal"] .panel-header, body[data-design="minimal"] .tabs, body[data-design="minimal"] .panel-footer, body[data-design="minimal"] .panel-content { background: transparent; border-color: #232326; }
+        body[data-design="minimal"] .tabs { margin: 0 12px; padding: 3px; background: #1e1e21; border-radius: 10px; border: none; height: 38px; }
+        body[data-design="minimal"] .tab-btn { color: #888; font-weight: 600; font-size: 11px; border: none !important; border-radius: 8px; }
+        body[data-design="minimal"] .tab-btn.active { background: #333338; color: #fff; }
+        body[data-design="minimal"] .momentary-btn, body[data-design="minimal"] .fx-card, body[data-design="minimal"] .map-btn, body[data-design="minimal"] .global-save-btn { background: #1e1e21; color: #ddd; border: 1px solid #2c2c30; border-radius: 10px; box-shadow: none; font-weight: 600; text-transform: none; }
+        body[data-design="minimal"] .fx-card.active, body[data-design="minimal"] .map-btn.active-map { background: var(--glow); color: #000; border-color: var(--glow); box-shadow: none; }
+        body[data-design="minimal"] input[type=range] { height: 6px !important; border: none; border-radius: 3px; margin: 8px 0 !important; box-shadow: none; overflow: visible; }
+        body[data-design="minimal"] input[type=range]::-webkit-slider-thumb { width: 20px; height: 20px; margin-top: -7px; border-radius: 50%; background: #fff; border: none; box-shadow: 0 1px 4px rgba(0,0,0,0.6); }
+        body[data-design="minimal"] .lcd-input { background: #1e1e21; border: none; color: #fff; border-radius: 6px; }
+        body[data-design="minimal"] .label-row { color: #999; font-weight: 600; font-size: 11px; }
+        body[data-design="minimal"] .live-pad, body[data-design="minimal"] .memory-display-box { border-radius: 12px; border-color: #2c2c30; }
+        body[data-design="minimal"] .hex-input { border-radius: 8px; border: none; background: #1e1e21; }
+
+        /* ---------- 6. VERRE : panneau translucide, flou, arrondis doux ---------- */
+        body[data-design="verre"] .control-panel, body[data-design="verre"] .control-panel * { font-family: 'Poppins', system-ui, sans-serif !important; }
+        body[data-design="verre"] .control-panel { background: rgba(18,18,24,0.45); backdrop-filter: blur(30px) saturate(1.6); -webkit-backdrop-filter: blur(30px) saturate(1.6); border: 1px solid rgba(255,255,255,0.25); border-radius: 26px; box-shadow: 0 30px 80px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.3); }
+        body[data-design="verre"] .panel-header, body[data-design="verre"] .tabs, body[data-design="verre"] .panel-footer, body[data-design="verre"] .panel-content, body[data-design="verre"] .drag-bar { background: transparent; border-color: rgba(255,255,255,0.15); }
+        body[data-design="verre"] .tab-btn { color: rgba(255,255,255,0.65); border: none !important; }
+        body[data-design="verre"] .tab-btn.active { background: rgba(255,255,255,0.18); color: #fff; border-radius: 14px; }
+        body[data-design="verre"] .momentary-btn, body[data-design="verre"] .fx-card, body[data-design="verre"] .map-btn, body[data-design="verre"] .global-save-btn { background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.22); color: #fff; border-radius: 14px; backdrop-filter: blur(8px); }
+        body[data-design="verre"] .fx-card.active, body[data-design="verre"] .map-btn.active-map { background: rgba(var(--glow-rgb), 0.55); color: #fff; border-color: #fff; }
+        body[data-design="verre"] input[type=range] { height: 10px !important; border-radius: 5px; border: 1px solid rgba(255,255,255,0.3); margin: 6px 0 !important; }
+        body[data-design="verre"] input[type=range]::-webkit-slider-thumb { width: 22px; height: 22px; margin-top: -7px; border-radius: 50%; background: rgba(255,255,255,0.9); border: none; box-shadow: 0 2px 10px rgba(0,0,0,0.4); }
+        body[data-design="verre"] .lcd-input, body[data-design="verre"] .hex-input { background: rgba(0,0,0,0.25); border-color: rgba(255,255,255,0.2); color: #fff; border-radius: 8px; }
+        body[data-design="verre"] .label-row { color: rgba(255,255,255,0.8); }
+        body[data-design="verre"] .live-pad, body[data-design="verre"] .memory-display-box { border-radius: 16px; border-color: rgba(255,255,255,0.25); }
+
+        /* ---------- 7. TERMINAL : vieil écran cathodique, police pixel, cadres en pointillés ---------- */
+        body[data-design="terminal"] .control-panel, body[data-design="terminal"] .control-panel * { font-family: 'VT323', 'Roboto Mono', monospace !important; letter-spacing: 1px; }
+        body[data-design="terminal"] .control-panel { background: #000; border: 2px dashed var(--txt); border-radius: 0; box-shadow: 0 0 40px rgba(var(--glow-rgb), 0.25), inset 0 0 80px rgba(var(--glow-rgb), 0.12); }
+        body[data-design="terminal"] .control-panel::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,0.35) 0 1px, transparent 1px 3px); z-index: 50; }
+        body[data-design="terminal"] .panel-header, body[data-design="terminal"] .tabs, body[data-design="terminal"] .panel-footer, body[data-design="terminal"] .panel-content { background: #000; border-style: dashed; }
+        body[data-design="terminal"] .tab-btn { font-size: 16px; }
+        body[data-design="terminal"] .tab-btn.active { border: none !important; background: var(--glow); color: #000; text-shadow: none; }
+        body[data-design="terminal"] .tab-btn.active::before { content: '> '; }
+        body[data-design="terminal"] .momentary-btn, body[data-design="terminal"] .fx-card, body[data-design="terminal"] .map-btn, body[data-design="terminal"] .global-save-btn { background: #000; border: 1px dashed var(--txt); border-radius: 0; color: var(--lcd-on); box-shadow: none; font-size: 15px; }
+        body[data-design="terminal"] .fx-card span { font-size: 15px; }
+        body[data-design="terminal"] .fx-card.active, body[data-design="terminal"] .map-btn.active-map { background: var(--glow); color: #000; border-style: solid; }
+        body[data-design="terminal"] input[type=range] { border-radius: 0; border-style: dashed; }
+        body[data-design="terminal"] input[type=range]::-webkit-slider-thumb { width: 12px; border-radius: 0; background: var(--lcd-on); border: none; }
+        body[data-design="terminal"] .lcd-input { border-radius: 0; background: #000; font-size: 15px; }
+        body[data-design="terminal"] .label-row { font-size: 14px; }
+        body[data-design="terminal"] .label-row > span:first-child::before { content: '$ '; opacity: 0.6; }
+        body[data-design="terminal"] .live-pad, body[data-design="terminal"] .memory-display-box { border-radius: 0; border-style: dashed; }
+
+        /* ---------- 8. CLAP DE CINÉMA : bandes noir et blanc, grosses lettres, contrastes francs ---------- */
+        body[data-design="clap"] .control-panel, body[data-design="clap"] .control-panel * { font-family: 'Bebas Neue', 'Oswald', sans-serif !important; letter-spacing: 1.5px; text-shadow: none !important; }
+        body[data-design="clap"] .control-panel { background: #0b0b0b; border: 3px solid #fff; border-radius: 4px; box-shadow: 0 20px 60px #000; }
+        body[data-design="clap"] .drag-bar { height: 22px; background: repeating-linear-gradient(-55deg, #fff 0 18px, #0b0b0b 18px 36px); border-bottom: 3px solid #fff; }
+        body[data-design="clap"] .grip-lines { display: none; }
+        body[data-design="clap"] .panel-header, body[data-design="clap"] .tabs, body[data-design="clap"] .panel-footer, body[data-design="clap"] .panel-content { background: #0b0b0b; border-color: #fff; }
+        body[data-design="clap"] .tab-btn { color: #aaa; font-size: 15px; }
+        body[data-design="clap"] .tab-btn.active { background: #fff; color: #000; border-color: #fff !important; }
+        body[data-design="clap"] .momentary-btn, body[data-design="clap"] .fx-card, body[data-design="clap"] .map-btn, body[data-design="clap"] .global-save-btn { background: #0b0b0b; border: 2px solid #fff; border-radius: 0; color: #fff; font-size: 14px; box-shadow: 4px 4px 0 var(--glow); }
+        body[data-design="clap"] .fx-card span { font-size: 15px; }
+        body[data-design="clap"] .fx-card.active, body[data-design="clap"] .map-btn.active-map { background: var(--glow); color: #000; border-color: #000; box-shadow: 4px 4px 0 #fff; }
+        body[data-design="clap"] input[type=range] { border: 2px solid #fff; border-radius: 0; height: 22px !important; }
+        body[data-design="clap"] input[type=range]::-webkit-slider-thumb { width: 14px; background: #fff; border: 2px solid #000; border-radius: 0; box-shadow: none; }
+        body[data-design="clap"] .lcd-input { background: #fff; color: #000; border: none; border-radius: 0; font-family: 'Roboto Mono', monospace !important; font-weight: bold; }
+        body[data-design="clap"] .label-row { color: #fff; font-size: 13px; }
+        body[data-design="clap"] .live-pad, body[data-design="clap"] .memory-display-box { border: 2px solid #fff; border-radius: 0; }
+
+        /* ---------- 9. ATELIER MACHINERIE : acier, plaques rivetées, voyants (style de The Ultimate Grip Tools) ---------- */
+        body[data-design="atelier"] .control-panel, body[data-design="atelier"] .control-panel * { font-family: 'Saira Condensed', 'Oswald', sans-serif !important; text-shadow: none !important; }
+        body[data-design="atelier"] .app-title, body[data-design="atelier"] .tab-btn, body[data-design="atelier"] .momentary-btn, body[data-design="atelier"] .fx-card span, body[data-design="atelier"] .map-btn span:first-child { font-family: 'Saira Stencil One', 'Saira Condensed', sans-serif !important; }
+        body[data-design="atelier"] .control-panel { background: linear-gradient(160deg, #34383c, #26292c); border: 2px solid #15171a; border-radius: 6px; box-shadow: 0 20px 60px #000, inset 0 1px 0 #4c5157; }
+        body[data-design="atelier"] .control-panel::before { content: ''; position: absolute; inset: 6px; pointer-events: none; z-index: 60; background-image: radial-gradient(circle, #a8aeb4 0 2px, #1c1e21 2.5px 3.5px, transparent 4px), radial-gradient(circle, #a8aeb4 0 2px, #1c1e21 2.5px 3.5px, transparent 4px), radial-gradient(circle, #a8aeb4 0 2px, #1c1e21 2.5px 3.5px, transparent 4px), radial-gradient(circle, #a8aeb4 0 2px, #1c1e21 2.5px 3.5px, transparent 4px); background-size: 10px 10px; background-repeat: no-repeat; background-position: 0 0, 100% 0, 0 100%, 100% 100%; }
+        body[data-design="atelier"] .panel-header, body[data-design="atelier"] .tabs, body[data-design="atelier"] .panel-footer { background: repeating-linear-gradient(90deg, #2b2e31 0 2px, #2f3236 2px 4px); border-color: #15171a; }
+        body[data-design="atelier"] .panel-content { background: #222528; }
+        body[data-design="atelier"] .tab-btn { color: #8a9097; font-size: 12px; }
+        body[data-design="atelier"] .tab-btn.active { background: #15171a; color: var(--glow); border-color: var(--glow) !important; }
+        body[data-design="atelier"] .momentary-btn, body[data-design="atelier"] .fx-card, body[data-design="atelier"] .map-btn, body[data-design="atelier"] .global-save-btn { background: linear-gradient(#45494e, #33373b); border: 1px solid #15171a; border-radius: 3px; color: #e6e6e6; box-shadow: inset 0 1px 0 #5c6166, 0 2px 3px #000; }
+        body[data-design="atelier"] .fx-card { position: relative; }
+        body[data-design="atelier"] .fx-card::after { content: ''; position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; border-radius: 50%; background: #111; box-shadow: inset 0 1px 1px #000; }
+        body[data-design="atelier"] .fx-card.active::after { background: var(--glow); box-shadow: 0 0 6px var(--glow); }
+        body[data-design="atelier"] .fx-card.active, body[data-design="atelier"] .map-btn.active-map { background: linear-gradient(#55595e, #3d4145); color: var(--glow); border-color: var(--glow); }
+        body[data-design="atelier"] input[type=range] { height: 20px !important; border: 1px solid #111; border-radius: 3px; background-color: #15171a; }
+        body[data-design="atelier"] input[type=range]::-webkit-slider-thumb { width: 18px; background: repeating-linear-gradient(90deg, #888 0 2px, #bbb 2px 4px); border: 1px solid #000; border-radius: 2px; }
+        body[data-design="atelier"] .lcd-input { background: #0d0e0f; color: var(--glow); border-color: #444; font-family: 'Roboto Mono', monospace !important; }
+        body[data-design="atelier"] .label-row { color: #b8bec4; font-size: 11px; letter-spacing: 1px; }
+
+        /* ---------- 10. PLEIN JOUR : fond clair, lisible au soleil (extérieur) ---------- */
+        body[data-design="jour"] .control-panel, body[data-design="jour"] .control-panel * { font-family: 'Inter', system-ui, sans-serif !important; text-shadow: none !important; }
+        body[data-design="jour"] .control-panel { background: #f4f4f1; border: 1px solid #ccc; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); color: #111; }
+        body[data-design="jour"] .panel-header, body[data-design="jour"] .tabs, body[data-design="jour"] .panel-footer, body[data-design="jour"] .drag-bar { background: #e6e6e1; border-color: #c8c8c2; }
+        body[data-design="jour"] .panel-content { background: #f4f4f1; }
+        body[data-design="jour"] .app-title, body[data-design="jour"] .label-row, body[data-design="jour"] .signature, body[data-design="jour"] .memory-label, body[data-design="jour"] .help-text { color: #222 !important; }
+        body[data-design="jour"] .tab-btn { color: #555; font-weight: 700; }
+        body[data-design="jour"] .tab-btn.active { background: #111; color: #fff; border-color: #111 !important; }
+        body[data-design="jour"] .momentary-btn, body[data-design="jour"] .fx-card, body[data-design="jour"] .map-btn, body[data-design="jour"] .global-save-btn { background: #fff; color: #111; border: 1px solid #bbb; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.15); }
+        body[data-design="jour"] .fx-card.active, body[data-design="jour"] .map-btn.active-map { background: #111; color: #fff; border-color: #111; box-shadow: none; }
+        body[data-design="jour"] input[type=range] { border: 1px solid #999; border-radius: 4px; background-color: #ddd; box-shadow: none; }
+        body[data-design="jour"] input[type=range]::-webkit-slider-thumb { background: #111; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.5); }
+        body[data-design="jour"] .lcd-input, body[data-design="jour"] .hex-input, body[data-design="jour"] .dropdown { background: #fff; color: #111; border-color: #bbb; box-shadow: none; }
+        body[data-design="jour"] .live-pad, body[data-design="jour"] .memory-display-box, body[data-design="jour"] .matrix-section, body[data-design="jour"] .palette-container { border-color: #bbb; background-color: #fff; }
+        body[data-design="jour"] .matrix-section { background: #ecece7; }
+        body[data-design="jour"] .action-box { background: #fff; border-color: #111; }
+        body[data-design="jour"] .box-title, body[data-design="jour"] .box-sub, body[data-design="jour"] .rossignol-title, body[data-design="jour"] .rossignol-neon-sub { color: #111 !important; }
+        body[data-design="jour"] .empty-pad-text { color: #999; }
+        body[data-design="jour"] .panel-header > div:first-child span:first-child { color: #006a8e !important; }
     </style>
 </head>
 <body>
@@ -492,7 +689,7 @@
     <div id="qr-modal-overlay" onclick="closeQrModal(event)">
         <div class="qr-box" onclick="event.stopPropagation()">
             <div class="qr-title">SHNOPIA CODE</div>
-            <div style="width:100%; text-align:left; font-size:10px; color:#00aa00; margin-bottom:5px; font-family:'Orbitron';">
+            <div style="width:100%; text-align:left; font-size:10px; color:var(--txt); margin-bottom:5px; font-family:'Orbitron';">
                 CODE DE CONFIGURATION (COPIER/COLLER) :
             </div>
             <textarea id="code-text-area" class="code-textarea" onclick="this.select()"></textarea>
@@ -527,10 +724,19 @@
             <div class="panel-header">
                 <div style="display:flex; flex-direction:column; margin-right:auto; justify-content:center;">
                     <span style="font-family: 'Orbitron'; font-weight: 900; font-size: 10px; letter-spacing: 1px; color: #00FFFF; text-shadow: 0 0 8px #00FFFF; line-height: 1.2;">Rossignol Grip Vibe Coding</span>
-                    <span class="app-title" style="margin-right: 0; font-size: 10px; line-height: 1.2;">Shnopia Light Engine V8.5</span>
+                    <span class="app-title" style="margin-right: 0; font-size: 10px; line-height: 1.2;">Shnopia Light Engine V8.8</span>
                 </div>
                 
                 <div class="header-controls">
+                    <span class="skin-icon" title="Thèmes" onclick="toggleSkinMenu(event)">🎨</span>
+                    <div id="skin-menu" onclick="event.stopPropagation()">
+                        <div class="skin-menu-title" id="skin-menu-title">THÈMES</div>
+                        <div class="skin-sub">DESIGN</div>
+                        <div class="design-grid" id="design-grid"></div>
+                        <div class="skin-sub">COULEUR</div>
+                        <div class="skin-grid" id="skin-grid"></div>
+                    </div>
+                    <span id="lg-slot"></span>
                     <span class="lang-icon" onclick="toggleLangMenu(event)">🌍</span>
                     <div id="lang-menu">
                         <div class="lang-option" onclick="setLangGlobal('FR')">FRANÇAIS</div>
@@ -538,7 +744,7 @@
                     </div>
 
                     <div class="header-preview-box" onclick="togglePreviewFS()"><canvas id="preview-canvas"></canvas></div>
-                    <button class="hide-btn" style="color:#f5a623; border-color:#f5a623;" onclick="handleShnopiaCode()">💾 CODE</button>
+                    <button class="hide-btn" style="color:var(--accent); border-color:var(--accent);" onclick="handleShnopiaCode()">💾 CODE</button>
                 </div>
             </div>
 
@@ -554,10 +760,10 @@
 
             <div id="tab-live" class="panel-content">
                 <div style="display: flex; gap: 5px; margin-bottom: 10px; width: 100%;">
-                    <button class="momentary-btn" style="flex: 4; padding:10px; border:1px dashed #004400;" onclick="autoRecordAll()">
+                    <button class="momentary-btn" style="flex: 4; padding:10px; border:1px dashed var(--line);" onclick="autoRecordAll()">
                         🎥 GÉNÉRER PREVIEWS
                     </button>
-                    <button id="live-save-global-btn" class="momentary-btn" style="flex: 1; border-color: #f5a623; color: #f5a623;" onclick="toggleLiveSaveMode()">
+                    <button id="live-save-global-btn" class="momentary-btn" style="flex: 1; border-color: var(--accent); color: var(--accent);" onclick="toggleLiveSaveMode()">
                         SAVE
                     </button>
                 </div> 
@@ -651,7 +857,7 @@
                 <div class="palette-container" id="palette-fx"></div>
                 <div class="fx-grid" id="master-fx-grid" style="margin-top:5px;"></div>
                 
-                <div class="modifiers-container" style="margin-top:10px; border-top:1px solid #004400; padding-top:10px; flex-shrink: 0;">
+                <div class="modifiers-container" style="margin-top:10px; border-top:1px solid var(--line); padding-top:10px; flex-shrink: 0;">
                     <div class="control-group">
                         <div class="label-row"><span>PARAM A (STRUCT)</span><span id="val-fx-p1">50%</span></div>
                         <input type="range" min="0" max="100" value="50" id="input-fx-p1" oninput="updateFxParam(1, this.value)">
@@ -666,14 +872,14 @@
                     </div>
                 </div>
 
-                <div style="margin-top: 10px; border-top: 1px solid #004400; padding-top: 8px;">
+                <div style="margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px;">
                     <div class="label-row" style="margin-bottom: 5px;">FX MEMORY</div>
                     <div style="display: flex; gap: 5px; height: 40px;">
                         <button class="momentary-btn" style="flex:1; border: 1px solid #ff3333; color: #ff3333;" onclick="resetFxSettings()">RESET</button>
                         <button id="fx-mem-0" class="momentary-btn" style="flex:1;" onclick="handleFxMemClick(0)">MEM 1</button>
                         <button id="fx-mem-1" class="momentary-btn" style="flex:1;" onclick="handleFxMemClick(1)">MEM 2</button>
                         <button id="fx-mem-2" class="momentary-btn" style="flex:1;" onclick="handleFxMemClick(2)">MEM 3</button>
-                        <button id="fx-save-btn" class="momentary-btn" style="flex:0.6; font-size:9px; border-color:#f5a623; color:#f5a623;" onclick="toggleFxSaveMode()">SAVE</button>
+                        <button id="fx-save-btn" class="momentary-btn" style="flex:0.6; font-size:9px; border-color:var(--accent); color:var(--accent);" onclick="toggleFxSaveMode()">SAVE</button>
                     </div>
                 </div>
             </div>
@@ -683,13 +889,13 @@
                     <div class="mapping-list" id="matrix-pad-grid" style="grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr); gap: 5px;"></div>
                     
                     <div style="display: flex; gap: 10px; margin-top: 15px;">
-                        <button id="matrix-container" onclick="toggleMatrixDimension()" style="flex: 1; background: #001100; border: 2px solid #005500; border-radius: 6px; padding: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; height: 55px; box-shadow: inset 0 0 15px rgba(0,0,0,0.8); transition: 0.2s;">
-                            <span style="font-family: 'Orbitron'; font-size: 8px; color: #00aa00; letter-spacing: 2px; margin-bottom: 2px; opacity: 0.8;">MATRICE</span>
-                            <span id="matrix-display" style="font-family: 'Orbitron'; font-size: 18px; color: var(--lcd-on); font-weight: 900; text-shadow: 0 0 8px rgba(51, 255, 51, 0.4);">N/A</span>
+                        <button id="matrix-container" onclick="toggleMatrixDimension()" style="flex: 1; background: var(--bg1); border: 2px solid var(--mid); border-radius: 6px; padding: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; height: 55px; box-shadow: inset 0 0 15px rgba(0,0,0,0.8); transition: 0.2s;">
+                            <span style="font-family: 'Orbitron'; font-size: 8px; color: var(--txt); letter-spacing: 2px; margin-bottom: 2px; opacity: 0.8;">MATRICE</span>
+                            <span id="matrix-display" style="font-family: 'Orbitron'; font-size: 18px; color: var(--lcd-on); font-weight: 900; text-shadow: 0 0 8px rgba(var(--glow-rgb), 0.4);">N/A</span>
                         </button>
-                        <div id="cells-container" style="flex: 1; background: #001100; border: 2px solid #005500; border-radius: 6px; padding: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 55px; box-shadow: inset 0 0 15px rgba(0,0,0,0.8); transition: 0.2s;">
-                            <span style="font-family: 'Orbitron'; font-size: 8px; color: #00aa00; letter-spacing: 2px; margin-bottom: 2px; opacity: 0.8;">CELLS</span>
-                            <span id="cells-display" style="font-family: 'Orbitron'; font-size: 18px; color: var(--lcd-on); font-weight: 900; text-shadow: 0 0 8px rgba(51, 255, 51, 0.4);">N/A</span>
+                        <div id="cells-container" style="flex: 1; background: var(--bg1); border: 2px solid var(--mid); border-radius: 6px; padding: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 55px; box-shadow: inset 0 0 15px rgba(0,0,0,0.8); transition: 0.2s;">
+                            <span style="font-family: 'Orbitron'; font-size: 8px; color: var(--txt); letter-spacing: 2px; margin-bottom: 2px; opacity: 0.8;">CELLS</span>
+                            <span id="cells-display" style="font-family: 'Orbitron'; font-size: 18px; color: var(--lcd-on); font-weight: 900; text-shadow: 0 0 8px rgba(var(--glow-rgb), 0.4);">N/A</span>
                         </div>
                     </div>
 
@@ -709,14 +915,14 @@
                         </div>
                     </div>
 
-                    <div style="margin-top: 10px; border-top: 1px solid #004400; padding-top: 8px;">
+                    <div style="margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px;">
                         <div class="label-row" style="margin-bottom: 5px;">MODIFIERS MEMORY</div>
                         <div style="display: flex; gap: 5px; height: 40px;">
                             <button class="momentary-btn" style="flex:1; border: 1px solid #ff3333; color: #ff3333;" onclick="resetModifiers()">RESET</button>
                             <button id="mod-mem-0" class="momentary-btn" style="flex:1;" onclick="handleModMemClick(0)">MEM 1</button>
                             <button id="mod-mem-1" class="momentary-btn" style="flex:1;" onclick="handleModMemClick(1)">MEM 2</button>
                             <button id="mod-mem-2" class="momentary-btn" style="flex:1;" onclick="handleModMemClick(2)">MEM 3</button>
-                            <button id="mod-save-btn" class="momentary-btn" style="flex:0.6; font-size:9px; border-color:#f5a623; color:#f5a623;" onclick="toggleModSaveMode()">SAVE</button>
+                            <button id="mod-save-btn" class="momentary-btn" style="flex:0.6; font-size:9px; border-color:var(--accent); color:var(--accent);" onclick="toggleModSaveMode()">SAVE</button>
                         </div>
                     </div>
                 </div>
@@ -777,7 +983,7 @@
                         <input type="color" id="input-text-color" value="#ffffff" style="width:100%; height:30px; border:none; padding: 0;">
                     </div>
 
-                    <div class="memory-section" style="margin-top: 15px; border-top: 1px solid #004400; padding-top: 10px;">
+                    <div class="memory-section" style="margin-top: 15px; border-top: 1px solid var(--line); padding-top: 10px;">
                         <div class="memory-row" id="text-memories"></div>
                     </div>
                 </div>
@@ -807,7 +1013,7 @@
                         </div>
                     </div>
 
-                    <a href="https://lightmyscreen.com/SLEV8.5.html" download id="download-link" class="action-box" onclick="triggerDownload(this);">
+                    <a href="index.html" download="Shnopia Light Engine V8.8.html" id="download-link" class="action-box" onclick="triggerDownload(this);">
                         <span class="box-title" data-tr="DL_TITLE">TÉLÉCHARGER L'APP</span>
                         <span class="box-sub">VERSION OFFLINE</span>
                     </a>
@@ -822,11 +1028,12 @@
                 </div>
                 <div class="signature">
                     Développé par Shnopia par amour du cinéma
-                    <div style="margin-top: 4px; font-size: 9px; color: #005500; border-top: 1px solid #002200; padding-top: 2px;">
-                        SYSTEM ACCESS: <span id="global-counter" style="color: var(--lcd-on); font-weight: bold; letter-spacing: 1px; text-shadow: 0 0 5px rgba(51, 255, 51, 0.5);">CONNECTING...</span>
+                    <div style="margin-top: 4px; font-size: 9px; color: var(--mid); border-top: 1px solid var(--bg2); padding-top: 2px;">
+                        SYSTEM ACCESS: <span id="global-counter" style="color: var(--lcd-on); font-weight: bold; letter-spacing: 1px; text-shadow: 0 0 5px rgba(var(--glow-rgb), 0.5);">CONNECTING...</span>
                     </div>
                 </div>
             </div>
+        </div>
     </div>
 
     <script>
@@ -834,6 +1041,8 @@
        const CUSTOM_FONTS = [
             "https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap",
             "https://fonts.googleapis.com/css2?family=Orbitron:wght@500;900&display=swap",
+            /* V8.7 : polices des designs */
+            "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Oswald:wght@400;600&family=Inter:wght@400;600;700&family=Poppins:wght@400;600&family=Saira+Condensed:wght@500;700&family=Saira+Stencil+One&display=swap",
             "https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Press+Start+2P&family=Lobster&family=Pacifico&family=Bangers&family=Creepster&family=Monoton&family=Audiowide&family=Syncopate&family=VT323&family=Righteous&family=Fredoka+One&family=Luckiest+Guy&family=Russo+One&family=Special+Elite&family=Wallpoet&display=swap"
        ];
 
@@ -876,7 +1085,7 @@
                INTRO_HINT: "CLICK TO CONTINUE",
                LIVE: "LIVE", COLOR: "COLOR", WHITE: "WHITE", FX_TITLE: "FX", MATRIX: "MATRIX", TEXT: "TEXT", HELP: "HELP",
                SATURATION: "SATURATION", RED: "RED", GREEN: "GREEN", BLUE: "BLUE",
-               RECALL_WHITE: "RECALL WHITE SETTINGS", ACTIVATE_COLOR: "ACTIVATE COLOR", MEMORIES: "MEMORIES (TOP: LOAD / BOT: SAVE)",
+               RECALL_WHITE: "RECALL WHITE SETTINGS", ACTIVATE_COLOR: "ACTIVATE COLOR", MEMORIES: "Save a color: SAVE then slot",
                KELVIN: "TEMPERATURE (KELVIN)", TINT: "TINT (G/M)", MANUAL_WHITE: "MANUAL WHITE", ACTIVATE_WHITE: "ACTIVATE WHITE",
                SPEED: "SPEED", COLOR_OVERRIDE: "COLOR OVERRIDE (CLICK TO REPLACE)",
                PRESETS: "PRESETS", MODIFIERS: "MODIFIERS",
@@ -903,6 +1112,15 @@
        })();
     
         // STARTUP
+        /* V8.8 : module de langues commun (window.Langues). La page reste en français, le module traduit à la volée ;
+           sans le module (copie téléchargée hors ligne), l'ancien choix FR / EN reste en place. */
+        const LG = window.Langues || null;
+        const T = (s) => LG ? LG.t(s) : s;
+        if (LG) {
+            document.body.classList.add('lg-commun');
+            ['live-grid', 'master-fx-grid'].forEach(id => { const e = document.getElementById(id); if (e) e.setAttribute('data-sans-traduction', ''); });
+            [document.getElementById('lg-slot'), document.getElementById('intro-lang-bar')].forEach(el => { if (el) { const g = LG.globe(el); g.addEventListener('click', e => e.stopPropagation()); } });
+        }
         let currentIntroLang = 'FR';
         const overlay = document.getElementById('startup-overlay');
         const langBtns = document.querySelectorAll('.intro-lang-btn');
@@ -926,7 +1144,7 @@
                     wakeLock = await navigator.wakeLock.request('screen');
                     console.log('🔒 SHNOPIA WAKE LOCK : ACTIVÉ (Pas de dodo !)');
                 } catch (err) {
-                    console.error(`Oups, le Wake Lock a échoué: ${err.name}, ${err.message}`);
+                    console.warn(`Oups, le Wake Lock a échoué: ${err.name}, ${err.message}`);
                 }
             }
         }
@@ -943,9 +1161,7 @@
             switchTab('tab-wheel', document.querySelector('.tab-btn:nth-child(2)')); 
             overlay.style.opacity = '0';
             setTimeout(() => { overlay.style.display = 'none'; }, 500);
-            if (!document.fullscreenElement) {
-                document.documentElement.requestFullscreen().catch(err => { console.log("FS Blocked"); });
-            }
+            enterFS();
             const fsBtn = document.querySelector('.fullscreen-btn');
             fsBtn.classList.add('blink-trigger');
             setTimeout(() => { fsBtn.classList.remove('blink-trigger'); }, 1200);
@@ -953,10 +1169,12 @@
 
         // UTILS
         function hexToRgb(hex) { var result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex); return result ? { r: parseInt(result[1], 16), g: parseInt(result[2], 16), b: parseInt(result[3], 16) } : {r:0,g:0,b:0}; }
+        /* V8.7 : saisie hexa : accepte #F80 (3 chiffres) ; renvoie null si la saisie n'est pas une couleur */
+        function parseHexInput(txt) { let h = String(txt || '').trim().replace(/^#/, ''); if (/^[a-f\d]{3}$/i.test(h)) h = h.split('').map(ch => ch + ch).join(''); return /^[a-f\d]{6}$/i.test(h) ? hexToRgb('#' + h) : null; }
         function rgbToHex(r,g,b) { return "#" + ((1<<24)+(Math.round(r)<<16)+(Math.round(g)<<8)+Math.round(b)).toString(16).slice(1).toUpperCase(); }
         function hslToRgb(h,s,l){ l/=100; s/=100; let k=n=>(n+h/30)%12, a=s*Math.min(l,1-l), f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1))); return [f(0)*255,f(8)*255,f(4)*255]; }
         function rgbToHsv(r, g, b) { r/=255, g/=255, b/=255; var max=Math.max(r, g, b), min=Math.min(r, g, b); var h, s, v=max; var d=max-min; s=max==0?0:d/max; if(max==min){h=0;}else{switch(max){case r:h=(g-b)/d+(g<b?6:0);break;case g:h=(b-r)/d+2;break;case b:h=(r-g)/d+4;break;}h/=6;} return { h: h * 360, s: s * 100, v: v * 100 }; }
-        function hsvToRgb(h, s, v) { var r, g, b; var i; var f, p, q, t; h=Math.max(0,Math.min(360,h)); s=Math.max(0,Math.min(100,s)); v=Math.max(0,Math.min(100,v)); s/=100; v/=100; if(s==0){r=g=b=v;return [Math.round(r*255),Math.round(g*255),Math.round(b*255)];} h/=60; i=Math.floor(h); f=h-i; p=v*(1-s); q=v*(1-s*f); t=v*(1-s*(1-f)); switch(i){case 0:r=v;g=t;b=p;break;case 1:r=q;g=v;b=p;break;case 2:r=p;g=v;b=t;break;case 3:r=p;g=q;b=v;break;case 4:r=t;g=p;b=v;break;default:r=v;g=p;b=q;} return [Math.round(r*255), Math.round(g*255), Math.round(b*255)]; }
+        function hsvToRgb(h, s, v) { var r, g, b; var i; var f, p, q, t; h=Math.max(0,Math.min(360,h)); if(h>=360)h=0; /* 360° = rouge, pas magenta */ s=Math.max(0,Math.min(100,s)); v=Math.max(0,Math.min(100,v)); s/=100; v/=100; if(s==0){r=g=b=v;return [Math.round(r*255),Math.round(g*255),Math.round(b*255)];} h/=60; i=Math.floor(h); f=h-i; p=v*(1-s); q=v*(1-s*f); t=v*(1-s*(1-f)); switch(i){case 0:r=v;g=t;b=p;break;case 1:r=q;g=v;b=p;break;case 2:r=p;g=v;b=t;break;case 3:r=p;g=q;b=v;break;case 4:r=t;g=p;b=v;break;default:r=v;g=p;b=q;} return [Math.round(r*255), Math.round(g*255), Math.round(b*255)]; }
         function kelvinToRgb(k){ let t=k/100,r,g,b; if(t<=66){r=255;g=99.47*Math.log(t)-161.1;if(t<=19)b=0;else b=138.5*Math.log(t-10)-305;}else{r=329.7*Math.pow(t-60,-0.133);g=288.1*Math.pow(t-60,-0.075);b=255;} return{r:c(r),g:c(g),b:c(b)}; }
         function applyTint(rgb,t){ return {r:c(rgb.r-t*0.5), g:c(rgb.g+t*1.5), b:c(rgb.b-t*0.5)}; }
 function c(v){ return Math.max(0,Math.min(255,v)); }
@@ -990,7 +1208,7 @@ const noise = (x, y) => {
             textSize: 22, textSpeed: 1, textColor: "#ffffff", textPos: 0, 
             textFont: "'Black Ops One', cursive", textEffect: "STROKE", textFxLvl: 50, 
             gridActive: true, gridLevel: 1, warpActive: false, warpLevel: 0, noiseActive: false, noiseLevel: 0,
-            whiteRgb: {r:255, g:255, b:255}, savedColors: ['#FF0000', '#00FF00', '#0000FF', '#FFFF00', '#00FFFF'], paletteActive: [false, false, false, false, false],
+            whiteRgb: {r:255, g:255, b:255}, savedColors: ['#FF0000', 'var(--glow)', '#0000FF', '#FFFF00', '#00FFFF'], paletteActive: [false, false, false, false, false],
         };
 
         const MAPS = [
@@ -1091,6 +1309,7 @@ const noise = (x, y) => {
         function toggleLangMenu(e) { e.stopPropagation(); document.getElementById('lang-menu').classList.toggle('show'); }
         
         function setLangGlobal(lang) {
+            if (LG) lang = 'FR'; /* V8.8 : le module commun traduit à partir du français */
             CURRENT_LANG = lang;
             document.getElementById('lang-menu').classList.remove('show');
             const d = DICT[lang];
@@ -1100,11 +1319,14 @@ const noise = (x, y) => {
                     const key = el.getAttribute('data-tr'); if(d[key]) el.innerText = d[key];
                 });
             }
+            const rs = document.getElementById('btn-reset-setup'); if (rs) rs.innerText = (lang === 'EN') ? 'RESET ALL MY SETTINGS' : 'EFFACER TOUS MES RÉGLAGES';
             const txtBtn = document.getElementById('btn-text-toggle');
             if(state.textOn) txtBtn.innerText = d.TEXT_ON; else txtBtn.innerText = d.TEXT_OFF;
         }
         
         // LIVE PAD SYSTEM
+        /* V8.6 : copie des presets de presets.js (utilisée seulement si presets.js ne se charge pas) */
+        const SHNOPIA_FALLBACK = ["SLE8:eyJtIjoiRlgiLCJrIjozMjAwLCJ0IjowLCJoIjowLCJzIjoxMDAsInYiOjEwMCwiZCI6MTAwLCJmbSI6OCwicDEiOjEwMCwicDIiOjAsInAzIjowLCJtbSI6LTEsInRvIjp0cnVlLCJ0cyI6IlJvc3NpZ25vbCBHcmlwXG5WaWJlIENvZGluZyIsInRzeiI6MTgsInRzcCI6MCwidGMiOiIjZmZmZmZmIiwidGYiOiInQmxhY2sgT3BzIE9uZScsIGN1cnNpdmUiLCJ0ZSI6IkJSRUFUSEUiLCJ0ZmwiOjMsImdsIjoxLCJ3bCI6MCwibmwiOjB9", "SLE8:eyJtIjoiRlgiLCJrIjozMjAwLCJ0IjowLCJoIjowLCJzIjozLCJ2IjoxMDAsImQiOjEwMCwiZm0iOjIsInAxIjoyMywicDIiOjAsInAzIjo1MCwibW0iOi0xLCJ0byI6dHJ1ZSwidHMiOiJQUkVTRU5UIiwidHN6IjozNCwidHNwIjowLCJ0YyI6IiNmZmZmZmYiLCJ0ZiI6IidDcmVlcHN0ZXInLCBjdXJzaXZlIiwidGUiOiJCT1VOQ0UiLCJ0ZmwiOjEzLCJnbCI6MSwid2wiOjAsIm5sIjowfQ==", "SLE8:eyJtIjoiRlgiLCJrIjozMjAwLCJ0IjowLCJoIjowLCJzIjo5LCJ2IjoxMDAsImQiOjEwMCwiZm0iOjMxLCJwMSI6MTAwLCJwMiI6OTQsInAzIjowLCJtbSI6NywidG8iOnRydWUsInRzIjoiU2hub3BpYVxuTGlnaHRcbkVuZ2luZSIsInRzeiI6MjIsInRzcCI6MCwidGMiOiIjZmZmZmZmIiwidGYiOiInT3JiaXRyb24nLCBzYW5zLXNlcmlmIiwidGUiOiJSQUlOQk9XIiwidGZsIjo2MCwiZ2wiOjMsIndsIjowLCJubCI6MH0=", "SLE8:eyJtIjoiRlgiLCJrIjozMjAwLCJ0IjowLCJoIjowLCJzIjoxMDAsInYiOjEwMCwiZCI6MTAwLCJmbSI6MzEsInAxIjoxMDAsInAyIjowLCJwMyI6NTAsIm1tIjozLCJ0byI6dHJ1ZSwidHMiOiJVbml2ZXJzYWxcbkludGVyZmFjZSIsInRzeiI6MjgsInRzcCI6MCwidGMiOiIjZmZmZmZmIiwidGYiOiInT3JiaXRyb24nLCBzYW5zLXNlcmlmIiwidGUiOiJORU9OIiwidGZsIjo1MCwiZ2wiOi0xLCJ3bCI6NCwibmwiOjF9", "SLE8:eyJtIjoiRlgiLCJrIjozMjAwLCJ0IjowLCJoIjowLCJzIjozOCwidiI6MTAwLCJkIjoxMDAsImZtIjoyNywicDEiOjI1LCJwMiI6MCwicDMiOjkwLCJtbSI6MywidG8iOnRydWUsInRzIjoiVG8gY29udHJvbFxuYWxsIHNjcmVlbiIsInRzeiI6MjcsInRzcCI6MCwidGMiOiIjMDAwMDAwIiwidGYiOiInT3JiaXRyb24nLCBzYW5zLXNlcmlmIiwidGUiOiJCT1VOQ0UiLCJ0ZmwiOjMxLCJnbCI6MSwid2wiOjAsIm5sIjowfQ==", "SLE8:eyJtIjoiRlgiLCJrIjozMjAwLCJ0IjowLCJoIjowLCJzIjoyOSwidiI6MTAwLCJkIjoxMDAsImZtIjoyMiwicDEiOjY2LCJwMiI6NTAsInAzIjo1MCwibW0iOjcsInRvIjp0cnVlLCJ0cyI6Ikxpa2UgYSBwcm9mZXNzaW9uYWwgbGlnaHQiLCJ0c3oiOjE4LCJ0c3AiOjAsInRjIjoiIzAwMDAwMCIsInRmIjoiJ0JlYmFzIE5ldWUnLCBzYW5zLXNlcmlmIiwidGUiOiJORU9OIiwidGZsIjoxMDAsImdsIjoyLCJ3bCI6MCwibmwiOjF9", "SLE8:eyJtIjoiRlgiLCJrIjo2NTAwLCJ0IjowLCJoIjowLCJzIjoxLCJ2IjoxMDAsImQiOjEwMCwiZm0iOjIzLCJwMSI6NTAsInAyIjo1MCwicDMiOjUwLCJtbSI6LTEsInRvIjpmYWxzZSwidHMiOiJQdXJlIiwidHN6Ijo1MywidHNwIjowLCJ0YyI6IiNmZmZmZmYiLCJ0ZiI6IidNb25vdG9uJywgY3Vyc2l2ZSIsInRlIjoiU1RST0tFIiwidGZsIjo1MCwiZ2wiOjEwLCJ3bCI6NCwibmwiOjV9", "SLE8:eyJtIjoiRlgiLCJrIjo2NTAwLCJ0IjowLCJoIjowLCJzIjo5LCJ2IjoxMDAsImQiOjEwMCwiZm0iOjIwLCJwMSI6NTAsInAyIjo1MCwicDMiOjUwLCJtbSI6NCwidG8iOnRydWUsInRzIjoiQ29kZWQgd2l0aFxuR0VNSU5JIDMgUHJvIiwidHN6IjoyMSwidHNwIjowLCJ0YyI6IiM4MDgwODAiLCJ0ZiI6IidPcmJpdHJvbicsIHNhbnMtc2VyaWYiLCJ0ZSI6IlJBSU5CT1ciLCJ0ZmwiOjU4LCJnbCI6MSwid2wiOjAsIm5sIjowfQ==", "SLE8:eyJtIjoiQ0NUIiwiayI6NjUwMCwidCI6MCwiaCI6MCwicyI6MTAwLCJ2IjoxMDAsImQiOjEwMCwiZm0iOjAsInAxIjozOSwicDIiOjU0LCJwMyI6NTMsIm1tIjo1LCJ0byI6dHJ1ZSwidHMiOiJWaWJlIENvZGluZ1xuZm9yXG5maWxtIGluZHVzdHJ5IiwidHN6IjoyMywidHNwIjowLCJ0YyI6IiNmZmZmZmYiLCJ0ZiI6IidDcmVlcHN0ZXInLCBjdXJzaXZlIiwidGUiOiJORU9OIiwidGZsIjoxMDAsImdsIjoxLCJ3bCI6NiwibmwiOjEwfQ==", "SLE8:eyJtIjoiRlgiLCJrIjozMjAwLCJ0IjowLCJoIjowLCJzIjo0LCJ2IjoxMDAsImQiOjEwMCwiZm0iOjE5LCJwMSI6NDAsInAyIjo4NiwicDMiOjE0LCJwYSI6W2ZhbHNlLGZhbHNlLHRydWUsZmFsc2UsZmFsc2VdLCJtbSI6NywidG8iOnRydWUsInRzIjoiVyBhdGVyIiwidHN6Ijo0MCwidHNwIjowLCJ0YyI6IiMwMDAwNjgiLCJ0ZiI6IidPcmJpdHJvbicsIHNhbnMtc2VyaWYiLCJ0ZSI6IldBVkUiLCJ0ZmwiOjEzLCJnbCI6MSwid2wiOjIsIm5sIjozfQ==", "SLE8:eyJtIjoiRlgiLCJrIjozMjAwLCJ0IjowLCJoIjowLCJzIjozLCJ2IjoxMDAsImQiOjEwMCwiZm0iOjIsInAxIjoxMywicDIiOjAsInAzIjowLCJwYSI6W2ZhbHNlLGZhbHNlLGZhbHNlLGZhbHNlLGZhbHNlXSwibW0iOjcsInRvIjp0cnVlLCJ0cyI6IkZJUkUiLCJ0c3oiOjM0LCJ0c3AiOjAsInRjIjoiI0ZGMDAwMCIsInRmIjoiJ0JsYWNrIE9wcyBPbmUnLCBjdXJzaXZlIiwidGUiOiJCT1VOQ0UiLCJ0ZmwiOjEzLCJnbCI6MSwid2wiOjIsIm5sIjowfQ==", "SLE8:eyJtIjoiRlgiLCJrIjozMjAwLCJ0IjowLCJoIjowLCJzIjozMSwidiI6MTAwLCJkIjoxMDAsImZtIjoxLCJwMSI6NTMsInAyIjowLCJwMyI6NTAsIm1tIjoyLCJ0byI6dHJ1ZSwidHMiOiJQT0xJQ0UgISEhIiwidHN6Ijo0NiwidHNwIjowLCJ0YyI6IiNmZmZmZmYiLCJ0ZiI6IidCYW5nZXJzJywgY3Vyc2l2ZSIsInRlIjoiU1RST0tFIiwidGZsIjo1MCwiZ2wiOjEsIndsIjowLCJubCI6MH0=", "SLE8:eyJtIjoiRlgiLCJrIjo2NTAwLCJ0IjowLCJoIjowLCJzIjoxLCJ2IjoxMDAsImQiOjEwMCwiZm0iOjI0LCJwMSI6MTAwLCJwMiI6MCwicDMiOjEwMCwibW0iOjQsInRvIjp0cnVlLCJ0cyI6IlB1cmUiLCJ0c3oiOjUzLCJ0c3AiOjAsInRjIjoiI2ZmZmZmZiIsInRmIjoiJ01vbm90b24nLCBjdXJzaXZlIiwidGUiOiJTVFJPS0UiLCJ0ZmwiOjUwLCJnbCI6LTEsIndsIjowLCJubCI6MH0=", "SLE8:eyJtIjoiRlgiLCJrIjozMjAwLCJ0IjowLCJoIjowLCJzIjo0LCJ2IjoxMDAsImQiOjEwMCwiZm0iOjIyLCJwMSI6NTAsInAyIjoyNCwicDMiOjI0LCJtbSI6LTEsInRvIjp0cnVlLCJ0cyI6IlJFTEFYIiwidHN6Ijo1OSwidHNwIjowLCJ0YyI6IiNmZmZmZmYiLCJ0ZiI6IidCZWJhcyBOZXVlJywgc2Fucy1zZXJpZiIsInRlIjoiQlJFQVRIRSIsInRmbCI6MTcsImdsIjowLCJ3bCI6MCwibmwiOjEwfQ==", "SLE8:eyJtIjoiQ0NUIiwiayI6NTYwMCwidCI6MCwiaCI6MCwicyI6MTAwLCJ2IjoxMDAsImQiOjEwMCwiZm0iOjAsInAxIjo1NiwicDIiOjAsInAzIjo1MCwicGEiOltmYWxzZSxmYWxzZSxmYWxzZSxmYWxzZSxmYWxzZV0sIm1tIjoyLCJ0byI6dHJ1ZSwidHMiOiJSb3NzaWdub2wgR3JpcCBcblxuVmliZSBDb2RpbmdcbmZvciBmaWxtIGluZHVzdHJ5IiwidHN6IjoxNiwidHNwIjowLCJ0YyI6IiNmZmZmZmYiLCJ0ZiI6IidCbGFjayBPcHMgT25lJywgY3Vyc2l2ZSIsInRlIjoiR0xJVENIIiwidGZsIjo2MSwiZ2wiOjEsIndsIjowLCJubCI6MH0=", "SLE8:eyJtIjoiRlgiLCJrIjo1NjAwLCJ0IjoiLTE4IiwiaCI6MjYxLjM1NTkzMjIwMzM4OTg0LCJzIjozMSwidiI6MTAwLCJkIjoxMDAsImZtIjo2LCJwMSI6NjUsInAyIjo1MSwicDMiOjY2LCJtbSI6MywidG8iOnRydWUsInRzIjoiTE9WRSIsInRzeiI6NTAsInRzcCI6MCwidGMiOiIjMDAwMDAwIiwidGYiOiInTW9ub3RvbicsIGN1cnNpdmUiLCJ0ZSI6IkdMSVRDSCIsInRmbCI6MTAwLCJnbCI6Miwid2wiOjMsIm5sIjowfQ=="];
         const LIVE_SLOTS = 16;
         let liveMemory = new Array(LIVE_SLOTS).fill(null);
         let isRecording = false;
@@ -1112,8 +1334,10 @@ const noise = (x, y) => {
         let selectedPadIndex = -1; 
 
         function initLiveGrid() {
-            if (typeof SHNOPIA_DEFAULTS !== 'undefined' && Array.isArray(SHNOPIA_DEFAULTS)) {
-                SHNOPIA_DEFAULTS.forEach((code, i) => {
+            /* V8.6 : presets.js absent (version téléchargée hors ligne) : copie intégrée */
+            const DEFAULT_CODES = (typeof SHNOPIA_DEFAULTS !== 'undefined' && Array.isArray(SHNOPIA_DEFAULTS)) ? SHNOPIA_DEFAULTS : SHNOPIA_FALLBACK;
+            if (Array.isArray(DEFAULT_CODES)) {
+                DEFAULT_CODES.forEach((code, i) => {
                     if (i < LIVE_SLOTS) {
                         const decoded = decodeShnopiaCode(code);
                         if (decoded) {
@@ -1136,7 +1360,7 @@ const noise = (x, y) => {
         function updatePadVisual(el, mem, idx) {
             el.innerHTML = '';
             if(!mem) {
-                el.style.backgroundColor = '#001100'; el.style.border = '1px solid #004400'; el.style.boxShadow = 'inset 0 0 10px rgba(0,0,0,0.8)';
+                el.style.backgroundColor = 'var(--bg1)'; el.style.border = '1px solid var(--line)'; el.style.boxShadow = 'inset 0 0 10px rgba(0,0,0,0.8)';
                 el.innerHTML = `<span class="empty-pad-text">EMPTY ${idx+1}</span>`; return;
             }
             if(mem.mode === 'WHEEL') {
@@ -1148,8 +1372,9 @@ const noise = (x, y) => {
             } else {
                 el.style.backgroundColor = '#000'; el.style.border = '1px solid var(--lcd-on)';
                 let name = "FX";
-                if(mem.fxMode <= 20 && CINEMA_FX[mem.fxMode]) name = CINEMA_FX[mem.fxMode];
-                else if(SHNOPIA_FX[mem.fxMode-21]) name = SHNOPIA_FX[mem.fxMode-21];
+                /* V8.6 : correctif, les effets Shnopia commencent à 16 (et non 21) */
+                if(mem.fxMode < 16 && CINEMA_FX[mem.fxMode]) name = CINEMA_FX[mem.fxMode];
+                else if(SHNOPIA_FX[mem.fxMode-16]) name = SHNOPIA_FX[mem.fxMode-16];
                 el.innerHTML = `<span style="color:var(--lcd-on); font-size:8px; text-align:center;">${name}</span>`;
             }
         }
@@ -1160,7 +1385,7 @@ const noise = (x, y) => {
             if(isLiveSaveMode) {
                 btn.style.backgroundColor = '#ff0000'; btn.style.color = '#fff'; btn.style.boxShadow = '0 0 15px #ff0000'; btn.style.borderColor = '#fff';
             } else {
-                btn.style.backgroundColor = ''; btn.style.color = '#f5a623'; btn.style.boxShadow = ''; btn.style.borderColor = '#f5a623';
+                btn.style.backgroundColor = ''; btn.style.color = 'var(--accent)'; btn.style.boxShadow = ''; btn.style.borderColor = 'var(--accent)';
             }
         }
 
@@ -1173,26 +1398,58 @@ const noise = (x, y) => {
             }
         }
 
+        /* V8.6 : aperçu vidéo des pads. Le format est choisi selon le navigateur
+           (Safari/iPhone ne sait pas faire de WebM) ; si la vidéo est impossible,
+           le pad est quand même mémorisé et garde son aperçu couleur. */
+        const padVideoUrls = {};
+        function pickRecMime() {
+            if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) return null;
+            const list = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
+            for (const m of list) { try { if (MediaRecorder.isTypeSupported(m)) return m; } catch(e) {} }
+            return '';
+        }
+        function recordPadPreview(index) {
+            return new Promise((resolve) => {
+                const pad = document.getElementById(`live-pad-${index}`);
+                const mime = pickRecMime();
+                if (mime === null || !pad) { resolve(false); return; }
+                let recorder, chunks = [];
+                try {
+                    const stream = canvas.captureStream(30);
+                    recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+                } catch (e) { console.warn('Aperçu vidéo impossible :', e); resolve(false); return; }
+                recorder.ondataavailable = (e) => { if(e.data && e.data.size > 0) chunks.push(e.data); };
+                recorder.onstop = () => {
+                    try {
+                        if (!chunks.length) { resolve(false); return; }
+                        const blob = new Blob(chunks, { type: recorder.mimeType || mime || 'video/webm' });
+                        if (padVideoUrls[index]) URL.revokeObjectURL(padVideoUrls[index]);
+                        const url = URL.createObjectURL(blob); padVideoUrls[index] = url;
+                        pad.innerHTML = '';
+                        const video = document.createElement('video'); video.className = 'pad-video'; video.src = url;
+                        video.muted = true; video.loop = true; video.autoplay = true; video.playsInline = true;
+                        pad.appendChild(video); const pr = video.play(); if (pr && pr.catch) pr.catch(() => {});
+                        resolve(true);
+                    } catch (e) { resolve(false); }
+                };
+                recorder.onerror = () => resolve(false);
+                try { recorder.start(); } catch (e) { resolve(false); return; }
+                setTimeout(() => { try { if (recorder.state !== 'inactive') recorder.stop(); } catch(e) { resolve(false); } }, 2000);
+            });
+        }
+
         function saveLive(index) {
             if(isRecording) return; isRecording = true;
             liveMemory[index] = JSON.parse(JSON.stringify(state)); recallLive(index);
-            
             const pad = document.getElementById(`live-pad-${index}`);
+            updatePadVisual(pad, liveMemory[index], index);
             pad.style.border = "2px solid #ff0000"; // Visual feedback
-            
-            const stream = canvas.captureStream(30); const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' }); const chunks = [];
-            recorder.ondataavailable = (e) => { if(e.data.size > 0) chunks.push(e.data); };
-            recorder.onstop = () => {
-                const blob = new Blob(chunks, { type: 'video/webm' }); const url = URL.createObjectURL(blob);
-                pad.innerHTML = ''; 
-                const video = document.createElement('video'); video.className = 'pad-video'; video.src = url; 
-                video.muted = true; video.loop = true; video.autoplay = true; video.playsInline = true;
-                pad.appendChild(video); video.play(); 
-                isRecording = false; 
-                pad.style.border = ""; // Remove visual feedback
+            saveSetupSoon();
+            recordPadPreview(index).finally(() => {
+                isRecording = false;
+                pad.style.border = "";
                 if(selectedPadIndex === index) pad.classList.add('active-preset');
-            };
-            recorder.start(); setTimeout(() => { recorder.stop(); }, 2000);
+            });
         }
 
         function recallLive(index) {
@@ -1481,7 +1738,7 @@ const noise = (x, y) => {
                     if(state.textEffect === "NONE") { textCtx.fillText(lineText, x, y); }
                     else if(state.textEffect === "NEON") { textCtx.shadowBlur = 20 * lvl + 5; textCtx.shadowColor = state.textColor; textCtx.fillStyle = "#ffffff"; textCtx.fillText(lineText, x, y); textCtx.shadowBlur = 0; }
                     else if(state.textEffect === "GLITCH") { if(Math.random() < lvl) { textCtx.fillStyle = "red"; textCtx.fillText(lineText, x + (Math.random()-0.5)*10*lvl, y); textCtx.fillStyle = "blue"; textCtx.fillText(lineText, x, y + (Math.random()-0.5)*10*lvl); } textCtx.fillStyle = state.textColor; textCtx.fillText(lineText, x, y); }
-                    else if(state.textEffect === "WAVE") { textCtx.fillStyle = state.textColor; for (let i = 0; i < lineText.length; i++) { const char = lineText[i]; const yOff = Math.sin(tt*5 + i*0.5 + index) * (50 * lvl); textCtx.fillText(char, x + (i*fontSize*0.6), y + yOff); } }
+                    else if(state.textEffect === "WAVE") { textCtx.fillStyle = state.textColor; let cx = x; for (let i = 0; i < lineText.length; i++) { const char = lineText[i]; const yOff = Math.sin(tt*5 + i*0.5 + index) * (50 * lvl); textCtx.fillText(char, cx, y + yOff); cx += textCtx.measureText(char).width; } /* V8.7 : lettres espacées selon leur vraie largeur */ }
                     else if(state.textEffect === "TYPE") { const len = Math.floor(lineText.length * ((Math.sin(tt)+1)/2)); textCtx.fillText(lineText.substring(0, len), x, y); }
                     else if(state.textEffect === "STROKE") { textCtx.lineWidth = 2 + 5*lvl; textCtx.strokeStyle = state.textColor; textCtx.strokeText(lineText, x, y); }
                     else if(state.textEffect === "MIRROR") { textCtx.fillText(lineText, x, y); textCtx.save(); textCtx.scale(1, -1); textCtx.globalAlpha = 0.3; textCtx.fillText(lineText, x, -y + (fontSize*0.8)); textCtx.restore(); }
@@ -1510,7 +1767,7 @@ const noise = (x, y) => {
         };
         
         window.setEffect = (id, el) => { 
-            if (id === 0) { activateStatic('WHEEL'); } 
+            if (id === 0) { activateStatic(lastStaticMode); } /* V8.7 : revient au blanc si on était en blanc */
             else { 
                 state.fxMode = id; state.mode = 'FX'; 
                 document.querySelectorAll('.fx-card').forEach(c => c.classList.remove('active')); el.classList.add('active'); 
@@ -1553,6 +1810,16 @@ const noise = (x, y) => {
                     
                     // Abstract
                     29: {a: 90, b: 30, c: 50}, // Rain (Bleuté)
+
+                    /* V8.6 : réglages adaptés pour les effets qui n'en avaient pas */
+                    20: {a: 60, b: 50, c: 60}, // Disco (taches nettes, vives)
+                    21: {a: 30, b: 60, c: 20}, // Bifrost (fondu doux)
+                    22: {a: 40, b: 30, c: 60}, // Scanner
+                    23: {a: 35, b: 40, c: 10}, // Ripple (ondes douces)
+                    26: {a: 30, b: 0, c: 0},   // Binary (vert, peu dense)
+                    28: {a: 60, b: 20, c: 30}, // Warp
+                    30: {a: 40, b: 50, c: 30}, // Vortex
+                    31: {a: 50, b: 50, c: 20}, // Kaleido
                 };
                 
                 const p = presets[id] || {a: 50, b: 50, c: 50}; 
@@ -1585,7 +1852,7 @@ const noise = (x, y) => {
             const containerCells = document.getElementById('cells-container'); const labelSlider = document.getElementById('val-grid-lvl');
             
             if(containerCells) {
-                containerCells.classList.remove('active-preset'); containerCells.style.borderColor = '#005500';
+                containerCells.classList.remove('active-preset'); containerCells.style.borderColor = 'var(--mid)';
                 containerCells.style.boxShadow = 'inset 0 0 15px rgba(0,0,0,0.8)'; containerCells.style.animation = 'none';
             }
             if(displayCells) displayCells.style.color = 'var(--lcd-on)';
@@ -1594,7 +1861,7 @@ const noise = (x, y) => {
                 const map = MAPS[state.mapMode]; let lvl = parseInt(state.gridLevel);
                 let finalW, finalH, infoText;
                 if (lvl === 0) { finalW = map.w; finalH = map.h; infoText = "NATIVE"; if(labelSlider) labelSlider.style.color = "#888"; } 
-                else if (lvl > 0) { let factor = lvl + 1; finalW = map.w * factor; finalH = map.h * factor; infoText = "MULT x" + factor; if(labelSlider) labelSlider.style.color = "#0f0"; } 
+                else if (lvl > 0) { let factor = lvl + 1; finalW = map.w * factor; finalH = map.h * factor; infoText = "MULT x" + factor; if(labelSlider) labelSlider.style.color = "var(--glow)"; } 
                 else { let factor = Math.abs(lvl) + 1; finalW = Math.round(map.w / factor); finalH = Math.round(map.h / factor); if (finalW < 1) finalW = 1; if (finalH < 1) finalH = 1; infoText = "DIV /" + factor; if(labelSlider) labelSlider.style.color = "#ffaa00"; }
 
                 state.renderW = finalW; state.renderH = finalH;
@@ -1611,7 +1878,9 @@ const noise = (x, y) => {
             } else { if(displayMat) displayMat.innerText = "N/A"; if(displayCells) displayCells.innerText = "N/A"; }
         }
 
+        let lastStaticMode = 'WHEEL';
         window.activateStatic = (mode) => {
+            if (mode === 'WHEEL' || mode === 'CCT') lastStaticMode = mode;
             state.fxMode = 0; state.mode = mode; 
             document.querySelectorAll('.fx-card').forEach(c => c.classList.remove('active'));
             if(document.getElementById('fx-static')) document.getElementById('fx-static').classList.add('active');
@@ -1634,11 +1903,11 @@ const noise = (x, y) => {
                     color = rgbToHex(state.whiteRgb.r, state.whiteRgb.g, state.whiteRgb.b);
                 }
             }
-            else if(input.id.includes('-r')) color = '#ff3333'; 
-            else if(input.id.includes('-g')) color = '#33ff33'; 
-            else if(input.id.includes('-b')) color = '#3388ff';
+            else if(/-r$/.test(input.id)) color = '#ff3333'; 
+            else if(/-g$/.test(input.id)) color = '#33ff33'; 
+            else if(/-b$/.test(input.id)) color = '#3388ff';
             
-            input.style.backgroundImage = `linear-gradient(to right, ${color} 0%, ${color} ${val}%, #004400 ${val}%, #004400 100%)`;
+            input.style.backgroundImage = `linear-gradient(to right, ${color} 0%, ${color} ${val}%, var(--line) ${val}%, var(--line) 100%)`;
         }
 
         window.updateGridSlider = (el) => { state.gridLevel = parseInt(el.value); state.gridActive = (state.gridLevel > 1); document.getElementById('val-grid-lvl').innerText = `x${state.gridLevel}`; updateRangeStyle(el); };
@@ -1660,7 +1929,7 @@ const noise = (x, y) => {
             if(isModSaveMode) {
                 btn.style.backgroundColor = '#ff0000'; btn.style.color = '#fff'; btn.style.boxShadow = '0 0 15px #ff0000'; btn.style.borderColor = '#fff';
             } else {
-                btn.style.backgroundColor = ''; btn.style.color = '#f5a623'; btn.style.boxShadow = ''; btn.style.borderColor = '#f5a623';
+                btn.style.backgroundColor = ''; btn.style.color = 'var(--accent)'; btn.style.boxShadow = ''; btn.style.borderColor = 'var(--accent)';
             }
         };
 
@@ -1672,9 +1941,9 @@ const noise = (x, y) => {
                 
                 // Visual feedback (Green flash 1s)
                 btn.style.transition = 'none'; 
-                btn.style.backgroundColor = '#00ff00'; 
+                btn.style.backgroundColor = 'var(--glow)'; 
                 btn.style.color = '#000'; 
-                btn.style.boxShadow = '0 0 15px #00ff00';
+                btn.style.boxShadow = '0 0 15px var(--glow)';
                 
                 setTimeout(() => { 
                     btn.style.transition = ''; 
@@ -1720,7 +1989,7 @@ const noise = (x, y) => {
             if(isFxSaveMode) {
                 btn.style.backgroundColor = '#ff0000'; btn.style.color = '#fff'; btn.style.boxShadow = '0 0 15px #ff0000'; btn.style.borderColor = '#fff';
             } else {
-                btn.style.backgroundColor = ''; btn.style.color = '#f5a623'; btn.style.boxShadow = ''; btn.style.borderColor = '#f5a623';
+                btn.style.backgroundColor = ''; btn.style.color = 'var(--accent)'; btn.style.boxShadow = ''; btn.style.borderColor = 'var(--accent)';
             }
         };
 
@@ -1736,7 +2005,7 @@ const noise = (x, y) => {
                 };
                 
                 // Visual feedback
-                btn.style.transition = 'none'; btn.style.backgroundColor = '#00ff00'; btn.style.color = '#000'; btn.style.boxShadow = '0 0 15px #00ff00';
+                btn.style.transition = 'none'; btn.style.backgroundColor = 'var(--glow)'; btn.style.color = '#000'; btn.style.boxShadow = '0 0 15px var(--glow)';
                 setTimeout(() => { 
                     btn.style.transition = ''; btn.style.backgroundColor = ''; btn.style.color = ''; btn.style.boxShadow = ''; 
                     btn.classList.add('mem-stored');
@@ -1762,8 +2031,20 @@ const noise = (x, y) => {
         window.updateTextSlider = () => { const val = parseInt(document.getElementById('input-text-fx-lvl').value); state.textFxLvl = val; document.getElementById('val-text-fx-lvl').innerText = val + "%"; updateRangeStyle(document.getElementById('input-text-fx-lvl')); };
         
         window.toggleBlackout = () => { state.blackout = !state.blackout; const btn = document.getElementById('btn-blackout'); if(state.blackout) btn.classList.add('active'); else btn.classList.remove('active'); };
-        window.toggleFS = () => { !document.fullscreenElement ? document.documentElement.requestFullscreen() : document.exitFullscreen(); };
-        window.togglePreviewFS = () => { minimizePanel(); if(!document.fullscreenElement) document.documentElement.requestFullscreen(); };
+        /* V8.6 : plein écran sans erreur (iPhone ne le gère pas, l'utilisateur peut refuser) */
+        function enterFS() {
+            const el = document.documentElement;
+            const fn = el.requestFullscreen || el.webkitRequestFullscreen;
+            if (!fn || document.fullscreenElement || document.webkitFullscreenElement) return;
+            try { const pr = fn.call(el); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {}
+        }
+        function exitFS() {
+            const fn = document.exitFullscreen || document.webkitExitFullscreen;
+            if (!fn) return;
+            try { const pr = fn.call(document); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {}
+        }
+        window.toggleFS = () => { (document.fullscreenElement || document.webkitFullscreenElement) ? exitFS() : enterFS(); };
+        window.togglePreviewFS = () => { minimizePanel(); enterFS(); };
         document.addEventListener("fullscreenchange", () => { const btn = document.querySelector('.fullscreen-btn'); if (document.fullscreenElement) btn.classList.add('active'); else btn.classList.remove('active'); });
         window.toggleText = () => { 
             state.textOn = !state.textOn; const d = DICT[CURRENT_LANG]; const btn = document.getElementById('btn-text-toggle'); 
@@ -1776,7 +2057,7 @@ const noise = (x, y) => {
         function handleGlobalClick(e) { 
             const panel = document.getElementById('main-panel'); const langMenu = document.getElementById('lang-menu');
             if(langMenu.classList.contains('show') && e.target.className !== 'lang-icon') langMenu.classList.remove('show');
-            if (panel.classList.contains('hidden')) { restorePanel(); } else { if (e.target.id !== 'modal-overlay') { minimizePanel(); if (!document.fullscreenElement) document.documentElement.requestFullscreen(); } } 
+            if (panel.classList.contains('hidden')) { restorePanel(); } else { if (e.target.id !== 'modal-overlay') { minimizePanel(); enterFS(); } } 
         }
         window.showCustomMatrixModal = () => { document.getElementById('modal-overlay').style.display = 'flex'; };
         window.closeModalOnOutside = (e) => { if(e.target.id === 'modal-overlay') document.getElementById('modal-overlay').style.display = 'none'; };
@@ -1807,7 +2088,7 @@ const noise = (x, y) => {
         }
         
         linkInputRange('val-sat-input', 'input-sat', () => { 
-            state.sat = document.getElementById('input-sat').value; state.val = 100;
+            state.sat = Number(document.getElementById('input-sat').value); state.val = 100;
             const rgb = hsvToRgb(state.hue, state.sat, state.val); document.getElementById('hex-input').value = rgbToHex(rgb[0], rgb[1], rgb[2]); updateRGBInputs(rgb);
             updateCursorVisuals(); activateStatic('WHEEL');
         });
@@ -1825,13 +2106,14 @@ const noise = (x, y) => {
         document.getElementById('input-speed').oninput = e => { state.speed = parseInt(e.target.value); document.getElementById('val-speed-input').value = state.speed; updateRangeStyle(e.target); };
         
         document.getElementById('input-sat').oninput = e => { 
-            state.sat = e.target.value; state.val = 100; document.getElementById('val-sat-input').value = state.sat; 
+            state.sat = Number(e.target.value); state.val = 100; document.getElementById('val-sat-input').value = state.sat; 
             const rgb = hsvToRgb(state.hue, state.sat, state.val); document.getElementById('hex-input').value = rgbToHex(rgb[0], rgb[1], rgb[2]); updateRGBInputs(rgb);
             updateCursorVisuals(); activateStatic('WHEEL'); updateRangeStyle(e.target);
         };
         
-        document.getElementById('input-kelvin').oninput = e => { state.kelvin = parseInt(e.target.value); updateCCT(); updateRangeStyle(e.target); };
-        document.getElementById('input-tint').oninput = e => { state.tint = e.target.value; updateCCT(); updateRangeStyle(e.target); };
+        document.getElementById('input-kelvin').oninput = e => { state.kelvin = parseInt(e.target.value); updateCCT(); updateRangeStyle(e.target);
+            document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', parseInt(b.innerText) === state.kelvin)); /* V8.7 */ };
+        document.getElementById('input-tint').oninput = e => { state.tint = Number(e.target.value); updateCCT(); updateRangeStyle(e.target); };
         
         function updateCCT() {
            const k = state.kelvin; const t = state.tint; document.getElementById('val-kelvin').innerText = k + "K"; document.getElementById('val-tint').innerText = t;
@@ -1851,7 +2133,7 @@ const noise = (x, y) => {
             updateRangeStyle(document.getElementById('input-white-r')); updateRangeStyle(document.getElementById('input-white-g')); updateRangeStyle(document.getElementById('input-white-b'));
         }
         ['input-white-r', 'input-white-g', 'input-white-b'].forEach(id => document.getElementById(id).addEventListener('input', updateFromWhiteRGB));
-        document.getElementById('hex-input-white').addEventListener('change', e => { let hex = e.target.value; if(!hex.startsWith('#')) hex='#'+hex; const rgb = hexToRgb(hex); state.whiteRgb = rgb; updateWhiteUI(rgb); activateStatic('CCT'); });
+        document.getElementById('hex-input-white').addEventListener('change', e => { const rgb = parseHexInput(e.target.value); if (!rgb) { const w = state.whiteRgb; e.target.value = rgbToHex(w.r, w.g, w.b); return; } state.whiteRgb = rgb; updateWhiteUI(rgb); activateStatic('CCT'); });
 
         function updateRGBInputs(rgb) { 
             // FIX: On vérifie si la valeur est définie au lieu d'utiliser "||" qui rejette le 0
@@ -1985,8 +2267,9 @@ const noise = (x, y) => {
         let isWheelDrag = false;
                
         hexInput.addEventListener('change', (e) => {
-            let hex = e.target.value; if(!hex.startsWith('#')) hex = '#' + hex;
-            const rgb = hexToRgb(hex); document.getElementById('input-r').value = rgb.r; document.getElementById('input-g').value = rgb.g; document.getElementById('input-b').value = rgb.b;
+            const rgb = parseHexInput(e.target.value);
+            if (!rgb) { const cur = hsvToRgb(state.hue, state.sat, state.val); e.target.value = rgbToHex(cur[0], cur[1], cur[2]); return; } /* V8.7 : saisie invalide = on remet la couleur actuelle */
+            document.getElementById('input-r').value = rgb.r; document.getElementById('input-g').value = rgb.g; document.getElementById('input-b').value = rgb.b;
             updateFromRGB(); activateStatic('WHEEL');
         });
         
@@ -2006,6 +2289,14 @@ const noise = (x, y) => {
         });
         window.addEventListener('mousemove', e => { if(isDrag){ panel.style.left=(initL+(e.clientX-startX))+'px'; panel.style.top=(initT+(e.clientY-startY))+'px'; } });
         window.addEventListener('mouseup', ()=> { if(isDrag) { isDrag=false; setTimeout(() => { panel.style.transition = 'opacity 0.3s, transform 0.3s'; }, 50); } });
+        /* V8.7 : même chose au doigt (tablettes) */
+        handle.addEventListener('touchstart', e => {
+            const t = e.touches[0]; isDrag = true; startX = t.clientX; startY = t.clientY; panel.style.transition = 'none';
+            const r = panel.getBoundingClientRect(); panel.style.left = r.left + 'px'; panel.style.top = r.top + 'px'; panel.style.transform = 'none'; initL = r.left; initT = r.top;
+            e.preventDefault();
+        }, { passive: false });
+        window.addEventListener('touchmove', e => { if (isDrag && e.touches[0]) { e.preventDefault(); panel.style.left = (initL + (e.touches[0].clientX - startX)) + 'px'; panel.style.top = (initT + (e.touches[0].clientY - startY)) + 'px'; } }, { passive: false });
+        window.addEventListener('touchend', () => { if (isDrag) { isDrag = false; setTimeout(() => { panel.style.transition = 'opacity 0.3s, transform 0.3s'; }, 50); } });
 
         function initSliderStyles() { document.querySelectorAll('input[type=range]').forEach(el => updateRangeStyle(el)); }
 
@@ -2025,8 +2316,9 @@ const noise = (x, y) => {
             document.getElementById('input-speed').value = state.speed; document.getElementById('input-text-size').value = state.textSize; 
             document.getElementById('input-text-speed').value = state.textSpeed; document.getElementById('input-dimmer').value = state.dimmer;
             
-            const rgb = hsvToRgb(state.hue, state.sat, 100); updateRGBInputs(rgb); document.getElementById('hex-input').value = rgbToHex(rgb[0], rgb[1], rgb[2]);
-            const wRgb = applyTint(kelvinToRgb(state.kelvin), state.tint); updateWhiteUI(wRgb);
+            /* V8.6 : on garde la luminosité (state.val) et le blanc réglé à la main (whiteRgb) */
+            const rgb = hsvToRgb(state.hue, state.sat, (state.val !== undefined ? state.val : 100)); updateRGBInputs(rgb); document.getElementById('hex-input').value = rgbToHex(rgb[0], rgb[1], rgb[2]);
+            const wRgb = (state.whiteRgb && state.whiteRgb.r !== undefined) ? state.whiteRgb : applyTint(kelvinToRgb(state.kelvin), state.tint); updateWhiteUI(wRgb);
 
             const gridInput = document.getElementById('input-grid-lvl'); gridInput.value = state.gridLevel; updateGridSlider(gridInput);
             const warpInput = document.getElementById('input-warp-lvl'); warpInput.value = state.warpLevel; updateWarpSlider(warpInput);
@@ -2047,11 +2339,12 @@ const noise = (x, y) => {
             document.getElementById('input-text-font').value = state.textFont; document.getElementById('input-text-effect').value = state.textEffect;
             const textLvlInput = document.getElementById('input-text-fx-lvl'); textLvlInput.value = state.textFxLvl; updateTextSlider();
             
+            document.getElementById('btn-blackout').classList.toggle('active', !!state.blackout); /* V8.7 */
             const textToggle = document.getElementById('btn-text-toggle');
             if(state.textOn) { textToggle.innerText = DICT[CURRENT_LANG].TEXT_ON; textToggle.classList.add('active'); } 
             else { textToggle.innerText = DICT[CURRENT_LANG].TEXT_OFF; textToggle.classList.remove('active'); }
 
-            updatePaletteUI();
+            updateMemoriesUI(); /* V8.6 : les cases mémoire suivent aussi le preset rappelé */
             if (document.fullscreenElement) document.querySelector('.fullscreen-btn').classList.add('active');
             initSliderStyles();
             [1, 2, 3].forEach(id => updateFxParam(id, state['fxParam'+id]));
@@ -2065,7 +2358,8 @@ const noise = (x, y) => {
 
         (function() {
             const counterEl = document.getElementById('global-counter');
-            let localVisits = localStorage.getItem('shnopia_local_boots') || 0; localVisits++; localStorage.setItem('shnopia_local_boots', localVisits);
+            /* V8.6 : stockage bloqué (navigation privée, aperçu) : le compteur ne doit pas arrêter l'appli */
+            let localVisits = 0; try { localVisits = parseInt(localStorage.getItem('shnopia_local_boots') || 0, 10) || 0; localVisits++; localStorage.setItem('shnopia_local_boots', localVisits); } catch (e) { localVisits = 1; }
             const controller = new AbortController(); setTimeout(() => controller.abort(), 2000);
             fetch('https://api.counterapi.dev/v1/shnopia_sle/visits/up', { signal: controller.signal })
             .then(response => { if (!response.ok) throw new Error("API Error"); return response.json(); })
@@ -2093,13 +2387,21 @@ const noise = (x, y) => {
 
         window.triggerDownload = (el) => { el.classList.add('flash'); setTimeout(()=>el.classList.remove('flash'), 500); return true; };
 
-                const CODE_MAP = { m: 'mode', k: 'kelvin', t: 'tint', h: 'hue', s: 'sat', v: 'val', d: 'dimmer', s: 'speed', fm: 'fxMode', p1: 'fxParam1', p2: 'fxParam2', p3: 'fxParam3', pa: 'paletteActive', mm: 'mapMode', to: 'textOn', ts: 'textString', tsz: 'textSize', tsp: 'textSpeed', tc: 'textColor', tf: 'textFont', te: 'textEffect', tfl: 'textFxLvl', gl: 'gridLevel', wl: 'warpLevel', nl: 'noiseLevel' };
+                /* V8.6 : "s" était en double (sat puis speed) : la saturation n'était jamais enregistrée.
+                   "s" garde le sens de tous les codes existants (vitesse) ; nouvelles clés sa, wr, sc. */
+                const CODE_MAP = { m: 'mode', k: 'kelvin', t: 'tint', h: 'hue', sa: 'sat', v: 'val', d: 'dimmer', s: 'speed', wr: 'whiteRgb', sc: 'savedColors', fm: 'fxMode', p1: 'fxParam1', p2: 'fxParam2', p3: 'fxParam3', pa: 'paletteActive', mm: 'mapMode', to: 'textOn', ts: 'textString', tsz: 'textSize', tsp: 'textSpeed', tc: 'textColor', tf: 'textFont', te: 'textEffect', tfl: 'textFxLvl', gl: 'gridLevel', wl: 'warpLevel', nl: 'noiseLevel' };
+
+        /* V8.6 : base64 <-> UTF-8 sans les fonctions obsolètes escape/unescape (mêmes codes qu'avant) */
+        function utf8ToB64(txt) { const bytes = new TextEncoder().encode(txt); let bin = ''; bytes.forEach(b => bin += String.fromCharCode(b)); return btoa(bin); }
+        function b64ToUtf8(b64) { const bin = atob(b64.trim()); const bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); return new TextDecoder().decode(bytes); }
 
         function decodeShnopiaCode(str) {
             try {
-                if (!str || !str.startsWith("SLE8:")) return null;
-                const b64 = str.split("SLE8:")[1]; const json = decodeURIComponent(escape(window.atob(b64))); const mini = JSON.parse(json);
+                if (!str) return null; str = str.trim(); if (!str.startsWith("SLE8:")) return null;
+                const b64 = str.split("SLE8:")[1]; const json = b64ToUtf8(b64); const mini = JSON.parse(json);
                 let decodedState = {}; for (let key in mini) { if (CODE_MAP[key]) decodedState[CODE_MAP[key]] = mini[key]; }
+                /* V8.6 : ancien code sans blanc manuel : le blanc vient des Kelvin du code */
+                if (decodedState.whiteRgb === undefined && decodedState.kelvin !== undefined) decodedState.whiteRgb = applyTint(kelvinToRgb(decodedState.kelvin), decodedState.tint || 0);
                 if (decodedState.gridLevel !== undefined) decodedState.gridActive = decodedState.gridLevel > 1;
                 if (decodedState.warpLevel !== undefined) decodedState.warpActive = decodedState.warpLevel > 0;
                 if (decodedState.noiseLevel !== undefined) decodedState.noiseActive = decodedState.noiseLevel > 0;
@@ -2110,7 +2412,7 @@ const noise = (x, y) => {
         function loadCode(str) {
             const newState = decodeShnopiaCode(str);
             if (newState) { Object.assign(state, newState); syncUI(); const btn = document.querySelector('.hide-btn'); if (btn) { const old = btn.innerHTML; btn.innerHTML = "💾 CHARGÉ!"; setTimeout(() => btn.innerHTML = old, 1500); } return true; } 
-            else { alert("❌ ERREUR: Code corrompu."); return false; }
+            else { alert(T("❌ ERREUR: Code corrompu.")); return false; }
         }
 
         window.handleShnopiaCode = () => {
@@ -2123,13 +2425,17 @@ const noise = (x, y) => {
             if(force === true || force.target.id === 'qr-modal-overlay') {
                 document.getElementById('qr-modal-overlay').style.display = 'none';
                 const content = document.getElementById('code-text-area').value; const currentGenerated = generateCode();
-                if(content && content.startsWith("SLE8:") && content !== currentGenerated) { loadCode(content); }
+                if(content && content.trim().startsWith("SLE8:") && content.trim() !== currentGenerated) { loadCode(content); }
             }
         };
 
         window.copyCodeToClip = () => {
-            const textArea = document.getElementById('code-text-area'); textArea.select(); document.execCommand('copy');
-            const btn = document.querySelector('.qr-btn-copy'); const oldText = btn.innerText; btn.innerText = "COPIÉ !"; setTimeout(() => btn.innerText = oldText, 1000);
+            const textArea = document.getElementById('code-text-area'); textArea.select();
+            const btn = document.querySelector('.qr-btn-copy'); const oldText = btn.innerText;
+            const done = () => { btn.innerText = "COPIÉ !"; setTimeout(() => btn.innerText = oldText, 1000); };
+            /* V8.6 : presse-papier moderne, ancienne méthode en secours */
+            if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(textArea.value).then(done).catch(() => { try { document.execCommand('copy'); done(); } catch(e) {} });
+            else { try { document.execCommand('copy'); done(); } catch(e) {} }
         };
 
         window.pasteCodeFromClip = async () => {
@@ -2145,33 +2451,25 @@ const noise = (x, y) => {
         };
 
         window.autoRecordAll = async () => {
-            const btn = document.querySelector('button[onclick="autoRecordAll()"]'); if(btn) btn.disabled = true;
+            const btn = document.querySelector('button[onclick="autoRecordAll()"]');
+            if (pickRecMime() === null) { if(btn) { btn.innerText = "⚠ VIDÉO NON SUPPORTÉE"; setTimeout(() => btn.innerText = "🎥 GÉNÉRER PREVIEWS", 2000); } return; }
+            if(btn) btn.disabled = true;
             const originalState = JSON.parse(JSON.stringify(state)); const originalPad = selectedPadIndex;
             for(let i=0; i<LIVE_SLOTS; i++) {
                 if(liveMemory[i]) {
-                    if(btn) btn.innerText = `ENREGISTREMENT PAD ${i+1}/${LIVE_SLOTS}...`;
+                    if(btn) btn.innerText = `${T('ENREGISTREMENT PAD')} ${i+1}/${LIVE_SLOTS}...`;
                     recallLive(i); await new Promise(r => setTimeout(r, 100));
-                    const stream = canvas.captureStream(30); const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' }); const chunks = [];
-                    recorder.ondataavailable = (e) => { if(e.data.size > 0) chunks.push(e.data); };
-                    await new Promise((resolve) => {
-                        recorder.onstop = () => {
-                            const blob = new Blob(chunks, { type: 'video/webm' }); const url = URL.createObjectURL(blob);
-                            const pad = document.getElementById(`live-pad-${i}`); pad.innerHTML = ''; 
-                            const video = document.createElement('video'); video.className = 'pad-video'; video.src = url; 
-                            video.muted = true; video.loop = true; video.autoplay = true; video.playsInline = true;
-                            pad.appendChild(video); video.play(); resolve(); 
-                        };
-                        recorder.start(); setTimeout(() => { recorder.stop(); }, 2000);
-                    });
+                    const ok = await recordPadPreview(i);
+                    if (!ok) break; /* V8.6 : navigateur sans enregistrement vidéo, on s'arrête proprement */
                 }
             }
             if(originalPad >= 0) recallLive(originalPad); else Object.assign(state, originalState); 
-            syncUI(); if(btn) { btn.innerText = "✅ TERMINÉ"; btn.disabled = false; setTimeout(() => btn.innerText = "🎥 GÉNÉRER LES PREVIEWS VIDÉO (AUTO-REC)", 2000); }
+            syncUI(); if(btn) { btn.innerText = "✅ TERMINÉ"; btn.disabled = false; setTimeout(() => btn.innerText = "🎥 GÉNÉRER PREVIEWS", 2000); }
         };
 
         function generateCode() {
             let mini = {}; for(let key in CODE_MAP) mini[key] = state[CODE_MAP[key]];
-            const json = JSON.stringify(mini); const b64 = btoa(unescape(encodeURIComponent(json))); return "SLE8:" + b64;
+            const json = JSON.stringify(mini); return "SLE8:" + utf8ToB64(json);
         }
 
         function initMatrixPads() {
@@ -2211,7 +2509,144 @@ const noise = (x, y) => {
             setTimeout(() => { const pads = document.querySelectorAll('.map-btn'); const targetPadIndex = bestMatchIndex + 1; if(pads[targetPadIndex]) { setMapMode(targetPadIndex, pads[targetPadIndex]); } }, 100);
         }
         
-        initMatrixPads(); autoSelectRatio(); updateMatrixDisplays(); initLiveGrid();
+        /* ===== V8.6 : SKINS (20 thèmes de l'interface, la lumière n'est pas touchée) ===== */
+        const SKINS = [
+            { n: "SHNOPIA",      c: "#00ff00", on: "#33ff33" },
+            { n: "TUNGSTÈNE",    c: "#ffaa33" },
+            { n: "GLACIER",      c: "#66ccff" },
+            { n: "CHAMBRE NOIRE",c: "#ff2020", on: "#ff4040", glow: 0 },
+            { n: "NÉON CYAN",    c: "#00ffff" },
+            { n: "SYNTHWAVE",    c: "#ff2bd6" },
+            { n: "ULTRAVIOLET",  c: "#9d4dff" },
+            { n: "ATELIER",      c: "#ff6a00" },
+            { n: "HOLLYWOOD",    c: "#ffd700" },
+            { n: "ACIER",        c: "#c8d2dc" },
+            { n: "BUBBLEGUM",    c: "#ff77bb" },
+            { n: "LAGON",        c: "#00e6b8" },
+            { n: "ACIDE",        c: "#ccff00" },
+            { n: "HORREUR",      c: "#cc0022" },
+            { n: "COBALT",       c: "#2f6bff" },
+            { n: "SÉPIA",        c: "#d9a066" },
+            { n: "MENTHE",       c: "#7dffb0" },
+            { n: "LAVANDE",      c: "#c3a6ff" },
+            { n: "CORAIL",       c: "#ff7f50" },
+            { n: "MONOCHROME",   c: "#e0e0e0", glow: 0 }
+        ];
+        let currentSkin = 0;
+        function skinShade(rgb, f, base) { base = base || 0; return rgbToHex(c(base + rgb.r * f), c(base + rgb.g * f), c(base + rgb.b * f)); }
+        function applySkin(i) {
+            if (!SKINS[i]) i = 0;
+            currentSkin = i;
+            const sk = SKINS[i]; const m = hexToRgb(sk.c); const r = document.documentElement.style;
+            const on = sk.on || rgbToHex(c(m.r + (255 - m.r) * 0.2), c(m.g + (255 - m.g) * 0.2), c(m.b + (255 - m.b) * 0.2));
+            r.setProperty('--glow', sk.c); r.setProperty('--glow-rgb', `${m.r}, ${m.g}, ${m.b}`);
+            r.setProperty('--lcd-on', on);
+            r.setProperty('--bg1', skinShade(m, 0.067)); r.setProperty('--bg2', skinShade(m, 0.133));
+            r.setProperty('--bg3', skinShade(m, 0.045, 3)); r.setProperty('--bg4', skinShade(m, 0.03, 2));
+            r.setProperty('--line', skinShade(m, 0.267)); r.setProperty('--line2', skinShade(m, 0.2));
+            r.setProperty('--mid', skinShade(m, 0.333)); r.setProperty('--txt2', skinShade(m, 0.533)); r.setProperty('--txt', skinShade(m, 0.667));
+            r.setProperty('--panel-bg', `rgba(${Math.round(8 + m.r * 0.02)}, ${Math.round(8 + m.g * 0.02)}, ${Math.round(8 + m.b * 0.02)}, 0.98)`);
+            /* skins sobres (Chambre noire, Monochrome) : pas de halo lumineux autour des textes */
+            document.body.classList.toggle('skin-noglow', sk.glow === 0);
+            try { localStorage.setItem('sle_skin', String(i)); } catch (e) {}
+            document.querySelectorAll('.skin-opt').forEach((el, k) => el.classList.toggle('active', k === i));
+            initSliderStyles();
+        }
+        /* ===== V8.7 : DESIGNS (forme de l'interface), combinables avec les 20 couleurs ===== */
+        const DESIGNS = [
+            { id: 'shnopia',  n: 'SHNOPIA',            d: "LCD néon d'origine",        col: 0 },
+            { id: 'regie',    n: 'CONSOLE DE RÉGIE',   d: 'touches et faders pro',     col: 1 },
+            { id: 'retro',    n: 'RÉTRO ANALOGIQUE',   d: 'bois, crème, boutons ronds', col: 1 },
+            { id: 'cyber',    n: 'CYBERPUNK',          d: 'coins coupés, double néon', col: 4 },
+            { id: 'minimal',  n: 'MINIMAL',            d: 'épuré, pastilles',          col: 2 },
+            { id: 'verre',    n: 'VERRE',              d: 'translucide et flou',       col: 17 },
+            { id: 'terminal', n: 'TERMINAL',           d: 'écran cathodique',          col: 0 },
+            { id: 'clap',     n: 'CLAP DE CINÉMA',     d: 'noir et blanc, gros titres', col: 8 },
+            { id: 'atelier',  n: 'ATELIER MACHINERIE', d: 'acier riveté, voyants',     col: 7 },
+            { id: 'jour',     n: 'PLEIN JOUR',         d: 'fond clair, au soleil',     col: 14 }
+        ];
+        let currentDesign = 'shnopia';
+        function applyDesign(id, withColor) {
+            const ds = DESIGNS.find(x => x.id === id) || DESIGNS[0];
+            currentDesign = ds.id;
+            if (ds.id === 'shnopia') delete document.body.dataset.design; else document.body.dataset.design = ds.id;
+            try { localStorage.setItem('sle_design', ds.id); } catch (e) {}
+            document.querySelectorAll('.design-opt').forEach(el => el.classList.toggle('active', el.dataset.id === ds.id));
+            if (withColor) applySkin(ds.col);
+            setTimeout(updateCursorVisuals, 60); /* la roue peut changer de taille */
+        }
+        function buildSkinMenu() {
+            const dg = document.getElementById('design-grid'); dg.innerHTML = '';
+            DESIGNS.forEach(ds => {
+                const o = document.createElement('div'); o.className = 'design-opt' + (ds.id === currentDesign ? ' active' : ''); o.dataset.id = ds.id;
+                o.innerHTML = `<b>${ds.n}</b><i>${ds.d}</i>`;
+                o.onclick = (e) => { e.stopPropagation(); applyDesign(ds.id, true); };
+                dg.appendChild(o);
+            });
+            const grid = document.getElementById('skin-grid'); grid.innerHTML = '';
+            SKINS.forEach((sk, i) => {
+                const o = document.createElement('div'); o.className = 'skin-opt' + (i === currentSkin ? ' active' : '');
+                o.innerHTML = `<div class="skin-dot" style="background:${sk.c}; box-shadow:0 0 8px ${sk.c};"></div><div class="skin-name">${i + 1}. ${sk.n}</div>`;
+                o.onclick = (e) => { e.stopPropagation(); applySkin(i); };
+                grid.appendChild(o);
+            });
+            const reset = document.createElement('button'); reset.className = 'momentary-btn'; reset.id = 'btn-reset-setup';
+            reset.style.cssText = 'width:100%; margin-top:8px; padding:6px; font-size:8px; border-color:#ff3333; color:#ff3333;';
+            reset.innerText = (CURRENT_LANG === 'EN') ? 'RESET ALL MY SETTINGS' : 'EFFACER TOUS MES RÉGLAGES';
+            reset.onclick = (e) => { e.stopPropagation(); resetSetup(); };
+            grid.parentNode.appendChild(reset);
+        }
+        window.toggleSkinMenu = (e) => { e.stopPropagation(); document.getElementById('lang-menu').classList.remove('show'); document.getElementById('skin-menu').classList.toggle('show'); };
+        document.addEventListener('click', (e) => { const m = document.getElementById('skin-menu'); if (m && m.classList.contains('show') && !m.contains(e.target)) m.classList.remove('show'); });
+
+        /* ===== V8.6 : RÉGLAGES GARDÉS D'UNE SESSION À L'AUTRE =====
+           Avant, tout était perdu en fermant l'onglet. On garde : réglages en cours, pads LIVE,
+           mémoires FX et MATRICE, matrice SET. Pas les vidéos d'aperçu (trop lourdes). */
+        const SETUP_KEY = 'sle_setup_v1';
+        let lastSetupJson = '';
+        let setupTimer = null;
+        function setupSnapshot() {
+            const st = JSON.parse(JSON.stringify(state));
+            delete st.blackout; delete st.time; delete st.textTime; delete st.textPos;
+            const set = MAPS.find(m => m.name === "SET");
+            return JSON.stringify({ v: 1, state: st, live: liveMemory, fx: fxMemories, mod: modMemories, set: set ? { w: set.w, h: set.h } : null });
+        }
+        function saveSetup() {
+            try { const j = setupSnapshot(); if (j !== lastSetupJson) { localStorage.setItem(SETUP_KEY, j); lastSetupJson = j; } } catch (e) {}
+        }
+        function saveSetupSoon() { clearTimeout(setupTimer); setupTimer = setTimeout(saveSetup, 300); }
+        function restoreSetup() {
+            let data = null;
+            try { data = JSON.parse(localStorage.getItem(SETUP_KEY) || 'null'); } catch (e) { data = null; }
+            if (!data || data.v !== 1) return false;
+            try {
+                if (data.set) { const set = MAPS.find(m => m.name === "SET"); if (set) { set.w = data.set.w; set.h = data.set.h; const b = document.getElementById('btn-set'); if (b) b.innerHTML = `<span style="font-size:14px; margin-bottom:2px;">SET</span><span id="set-display" class="map-set-display" style="font-size:9px;">Matrice ${set.w}x${set.h}</span>`; } }
+                if (Array.isArray(data.live)) data.live.forEach((m, i) => { if (i < LIVE_SLOTS && m) { liveMemory[i] = m; const pad = document.getElementById(`live-pad-${i}`); if (pad) updatePadVisual(pad, m, i); } });
+                if (Array.isArray(data.fx)) data.fx.forEach((m, i) => { if (i < 3 && m) { fxMemories[i] = m; const b = document.getElementById(`fx-mem-${i}`); if (b) b.classList.add('mem-stored'); } });
+                if (Array.isArray(data.mod)) data.mod.forEach((m, i) => { if (i < 3 && m) { modMemories[i] = m; const b = document.getElementById(`mod-mem-${i}`); if (b) b.classList.add('mem-stored'); } });
+                if (data.state) { Object.assign(state, data.state); state.blackout = false; }
+                if (state.mapMode >= 0) updateMatrixDisplays();
+                syncUI();
+                lastSetupJson = setupSnapshot();
+                return true;
+            } catch (e) { console.warn('Réglages enregistrés illisibles :', e); return false; }
+        }
+        function resetSetup() {
+            const msg = (CURRENT_LANG === 'EN') ? 'Erase all your saved settings, pads and memories?' : T('Effacer tous tes réglages, pads et mémoires enregistrés ?');
+            if (!confirm(msg)) return;
+            try { localStorage.removeItem(SETUP_KEY); localStorage.removeItem('sle_skin'); localStorage.removeItem('sle_design'); } catch (e) {}
+            window.removeEventListener('pagehide', saveSetup);
+            clearInterval(setupInterval);
+            location.reload();
+        }
+
+        initMatrixPads(); updateMatrixDisplays(); initLiveGrid();
+        try { currentSkin = parseInt(localStorage.getItem('sle_skin') || '0', 10) || 0; } catch (e) {}
+        try { currentDesign = localStorage.getItem('sle_design') || 'shnopia'; } catch (e) {}
+        buildSkinMenu(); applySkin(currentSkin); applyDesign(currentDesign, false);
+        if (!restoreSetup()) autoSelectRatio();
+        const setupInterval = setInterval(saveSetup, 2000);
+        window.addEventListener('pagehide', saveSetup);
     
 // --- GESTION DE LA SOURIS (ROULETTE) SUR LES SLIDERS ---
     function initWheelControl() {
