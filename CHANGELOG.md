@@ -1,5 +1,15 @@
 # Shnopia Light Engine — journal des versions
 
+## V8.8 (branche de travail, pas encore en ligne)
+
+**Nouveau**
+- 9 langues : français, anglais, espagnol, allemand, italien, portugais, chinois, japonais, arabe. Le même petit globe que dans toutes les applis UCineGrip, dans l'en-tête et sur l'écran d'introduction. La langue de ton navigateur est prise au départ, ton choix est gardé.
+- Les traductions sont à part (dossier `langues/`, un petit fichier de 5 Ko par langue, chargé seulement si la langue est choisie) : la page ne grossit pas. Pour ajouter ou corriger un texte : `langues/sources/sle.<code>.json` puis `python3 langues/fabriquer.py`.
+- En arabe, l'écriture passe de droite à gauche mais les curseurs et boutons restent à leur place.
+- Les noms des effets et des pads (STORM, POLICE, STROBE…) restent tels quels dans toutes les langues.
+- Copie téléchargée hors ligne (un seul fichier, sans le dossier `langues/`) : l'ancien choix français / anglais reste en place.
+- Le manuel (manual.html) reste en français.
+
 ## V8.7 (branche de travail, pas encore en ligne)
 
 **Nouveau**

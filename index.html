@@ -7,6 +7,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&family=Orbitron:wght@500;900&family=Black+Ops+One&display=swap" rel="stylesheet">
  
     <script src="presets.js"></script>
+    <!-- V8.8 : module de langues commun UCineGrip (9 langues, traductions à part dans langues/sle.<code>.js) -->
+    <script src="langues/langues.js" data-textes="langues/sle" data-globe="non"></script>
     <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "c5c00e171f1d4a658a383cb6c76d7ec2"}'></script><!-- End Cloudflare Web Analytics -->
 <style>
         /* CORE VARIABLES */
@@ -147,6 +149,14 @@
         
         #lang-menu { position: absolute; top: 40px; right: 100px; background: var(--bg2); border: 1px solid var(--glow); border-radius: 4px; display: none; flex-direction: column; z-index: 3000; box-shadow: 0 5px 15px rgba(0,0,0,0.8); }
         #lang-menu.show { display: flex; }
+        /* V8.8 : globe commun UCineGrip, en petit dans l'en-tête ; en arabe seule l'écriture change de sens */
+        html[dir=rtl] body { direction: ltr; }
+        #lg-slot .ugt-lang-btn { min-height: 26px; padding: 0 7px; gap: 4px; font-size: 10px; border-width: 1px; color: var(--lcd-on); background: var(--bg2); }
+        #lg-slot .ugt-lang-btn svg { width: 15px; height: 15px; }
+        #lg-slot .ugt-lang-menu { position: fixed; top: 50%; left: 50%; inset-inline-end: auto; transform: translate(-50%,-50%); max-height: 84vh; }
+        #intro-lang-bar .ugt-lang { margin-top: 12px; }
+        #intro-lang-bar .ugt-lang-menu { inset-inline-end: auto; left: 50%; transform: translateX(-50%); }
+        body.lg-commun .lang-icon, body.lg-commun .intro-lang-btn { display: none; }
         .lang-option { padding: 8px 15px; color: #fff; font-family: 'Orbitron'; font-size: 10px; cursor: pointer; border-bottom: 1px solid var(--line); text-align: left; }
         .lang-option:hover { background: var(--line); color: var(--glow); }
 
@@ -714,7 +724,7 @@
             <div class="panel-header">
                 <div style="display:flex; flex-direction:column; margin-right:auto; justify-content:center;">
                     <span style="font-family: 'Orbitron'; font-weight: 900; font-size: 10px; letter-spacing: 1px; color: #00FFFF; text-shadow: 0 0 8px #00FFFF; line-height: 1.2;">Rossignol Grip Vibe Coding</span>
-                    <span class="app-title" style="margin-right: 0; font-size: 10px; line-height: 1.2;">Shnopia Light Engine V8.7</span>
+                    <span class="app-title" style="margin-right: 0; font-size: 10px; line-height: 1.2;">Shnopia Light Engine V8.8</span>
                 </div>
                 
                 <div class="header-controls">
@@ -726,6 +736,7 @@
                         <div class="skin-sub">COULEUR</div>
                         <div class="skin-grid" id="skin-grid"></div>
                     </div>
+                    <span id="lg-slot"></span>
                     <span class="lang-icon" onclick="toggleLangMenu(event)">🌍</span>
                     <div id="lang-menu">
                         <div class="lang-option" onclick="setLangGlobal('FR')">FRANÇAIS</div>
@@ -1002,7 +1013,7 @@
                         </div>
                     </div>
 
-                    <a href="index.html" download="Shnopia Light Engine V8.7.html" id="download-link" class="action-box" onclick="triggerDownload(this);">
+                    <a href="index.html" download="Shnopia Light Engine V8.8.html" id="download-link" class="action-box" onclick="triggerDownload(this);">
                         <span class="box-title" data-tr="DL_TITLE">TÉLÉCHARGER L'APP</span>
                         <span class="box-sub">VERSION OFFLINE</span>
                     </a>
@@ -1101,6 +1112,15 @@
        })();
     
         // STARTUP
+        /* V8.8 : module de langues commun (window.Langues). La page reste en français, le module traduit à la volée ;
+           sans le module (copie téléchargée hors ligne), l'ancien choix FR / EN reste en place. */
+        const LG = window.Langues || null;
+        const T = (s) => LG ? LG.t(s) : s;
+        if (LG) {
+            document.body.classList.add('lg-commun');
+            ['live-grid', 'master-fx-grid'].forEach(id => { const e = document.getElementById(id); if (e) e.setAttribute('data-sans-traduction', ''); });
+            [document.getElementById('lg-slot'), document.getElementById('intro-lang-bar')].forEach(el => { if (el) { const g = LG.globe(el); g.addEventListener('click', e => e.stopPropagation()); } });
+        }
         let currentIntroLang = 'FR';
         const overlay = document.getElementById('startup-overlay');
         const langBtns = document.querySelectorAll('.intro-lang-btn');
@@ -1289,6 +1309,7 @@ const noise = (x, y) => {
         function toggleLangMenu(e) { e.stopPropagation(); document.getElementById('lang-menu').classList.toggle('show'); }
         
         function setLangGlobal(lang) {
+            if (LG) lang = 'FR'; /* V8.8 : le module commun traduit à partir du français */
             CURRENT_LANG = lang;
             document.getElementById('lang-menu').classList.remove('show');
             const d = DICT[lang];
@@ -2391,7 +2412,7 @@ const noise = (x, y) => {
         function loadCode(str) {
             const newState = decodeShnopiaCode(str);
             if (newState) { Object.assign(state, newState); syncUI(); const btn = document.querySelector('.hide-btn'); if (btn) { const old = btn.innerHTML; btn.innerHTML = "💾 CHARGÉ!"; setTimeout(() => btn.innerHTML = old, 1500); } return true; } 
-            else { alert("❌ ERREUR: Code corrompu."); return false; }
+            else { alert(T("❌ ERREUR: Code corrompu.")); return false; }
         }
 
         window.handleShnopiaCode = () => {
@@ -2436,7 +2457,7 @@ const noise = (x, y) => {
             const originalState = JSON.parse(JSON.stringify(state)); const originalPad = selectedPadIndex;
             for(let i=0; i<LIVE_SLOTS; i++) {
                 if(liveMemory[i]) {
-                    if(btn) btn.innerText = `ENREGISTREMENT PAD ${i+1}/${LIVE_SLOTS}...`;
+                    if(btn) btn.innerText = `${T('ENREGISTREMENT PAD')} ${i+1}/${LIVE_SLOTS}...`;
                     recallLive(i); await new Promise(r => setTimeout(r, 100));
                     const ok = await recordPadPreview(i);
                     if (!ok) break; /* V8.6 : navigateur sans enregistrement vidéo, on s'arrête proprement */
@@ -2611,7 +2632,7 @@ const noise = (x, y) => {
             } catch (e) { console.warn('Réglages enregistrés illisibles :', e); return false; }
         }
         function resetSetup() {
-            const msg = (CURRENT_LANG === 'EN') ? 'Erase all your saved settings, pads and memories?' : 'Effacer tous tes réglages, pads et mémoires enregistrés ?';
+            const msg = (CURRENT_LANG === 'EN') ? 'Erase all your saved settings, pads and memories?' : T('Effacer tous tes réglages, pads et mémoires enregistrés ?');
             if (!confirm(msg)) return;
             try { localStorage.removeItem(SETUP_KEY); localStorage.removeItem('sle_skin'); localStorage.removeItem('sle_design'); } catch (e) {}
             window.removeEventListener('pagehide', saveSetup);
