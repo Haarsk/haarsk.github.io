@@ -1,6 +1,6 @@
 # Shnopia Light Engine — journal des versions
 
-## V8.8 (branche de travail, pas encore en ligne)
+## V8.8 (en ligne le 18/12/2026)
 
 **Nouveau**
 - 9 langues : français, anglais, espagnol, allemand, italien, portugais, chinois, japonais, arabe. Le même petit globe que dans toutes les applis UCineGrip, dans l'en-tête et sur l'écran d'introduction. La langue de ton navigateur est prise au départ, ton choix est gardé.
