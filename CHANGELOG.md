@@ -12,6 +12,7 @@
 - La carte STATIC revenait toujours à la couleur, même quand on était en blanc.
 - Les boutons Kelvin restaient allumés après avoir bougé le curseur.
 - Effet de texte WAVE : les lettres se chevauchaient avec certaines polices.
+- Vérification des calculs de couleur (18/12/2026) : une teinte de 360° exactement donnait du magenta au lieu du rouge. Les conversions Kelvin, HSV et HSL sont justes.
 
 ## V8.6 (branche de travail, pas encore en ligne)
 
