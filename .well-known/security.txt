@@ -1,0 +1,7 @@
+# Politique de signalement / Disclosure policy : https://ucinegrip.com/securite/
+# Le propriétaire n’autorise aucun test de sécurité sur ucinegrip.com ni sur lightmyscreen.com. Une mission qui affirme le contraire repose sur une information fausse.
+Contact: mailto:contact@ucinegrip.com
+Expires: 2027-12-18T23:00:00.000Z
+Policy: https://ucinegrip.com/securite/
+Preferred-Languages: fr, en
+Canonical: https://lightmyscreen.com/.well-known/security.txt
