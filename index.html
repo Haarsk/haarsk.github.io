@@ -3,10 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Professional Screen Light | SLE V8.8</title>
+    <title>Professional Screen Light | SLE V8.9</title>
     <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&family=Orbitron:wght@500;900&family=Black+Ops+One&display=swap" rel="stylesheet">
  
     <script src="presets.js"></script>
+    <!-- V8.9 : contact = contact@ucinegrip.com, objet « Light My Screen (Shnopia Light Engine) : contact » -->
     <!-- V8.8 : module de langues commun UCineGrip (9 langues, traductions à part dans langues/sle.<code>.js) -->
     <script src="langues/langues.js" data-textes="langues/sle" data-globe="non"></script>
     <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "c5c00e171f1d4a658a383cb6c76d7ec2"}'></script><!-- End Cloudflare Web Analytics -->
@@ -724,7 +725,7 @@
             <div class="panel-header">
                 <div style="display:flex; flex-direction:column; margin-right:auto; justify-content:center;">
                     <span style="font-family: 'Orbitron'; font-weight: 900; font-size: 10px; letter-spacing: 1px; color: #00FFFF; text-shadow: 0 0 8px #00FFFF; line-height: 1.2;">Rossignol Grip Vibe Coding</span>
-                    <span class="app-title" style="margin-right: 0; font-size: 10px; line-height: 1.2;">Shnopia Light Engine V8.8</span>
+                    <span class="app-title" style="margin-right: 0; font-size: 10px; line-height: 1.2;">Shnopia Light Engine V8.9</span>
                 </div>
                 
                 <div class="header-controls">
@@ -998,7 +999,7 @@
                             <span class="rossignol-icon">🎥</span>
                         </div>
                         <span class="rossignol-neon-sub">🇫🇷 <span data-tr="CONTACT_SUB">CONTACT & SUPPORT:</span></span>
-                        <span class="rossignol-neon-sub">ROSSIGNOL.P@GMAIL.COM</span>
+                        <span class="rossignol-neon-sub">CONTACT@UCINEGRIP.COM</span>
                     </div>
 
                     <div class="action-box" onclick="triggerDevMsg(this)">
@@ -1013,7 +1014,7 @@
                         </div>
                     </div>
 
-                    <a href="index.html" download="Shnopia Light Engine V8.8.html" id="download-link" class="action-box" onclick="triggerDownload(this);">
+                    <a href="index.html" download="Shnopia Light Engine V8.9.html" id="download-link" class="action-box" onclick="triggerDownload(this);">
                         <span class="box-title" data-tr="DL_TITLE">TÉLÉCHARGER L'APP</span>
                         <span class="box-sub">VERSION OFFLINE</span>
                     </a>
@@ -2370,7 +2371,7 @@ const noise = (x, y) => {
         window.triggerAction = (el, type) => {
             el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 300);
             if(type === 'manual') { setTimeout(() => window.open('manual.html', '_blank'), 300); } 
-            else if (type === 'mail') { setTimeout(() => window.location.href = "mailto:rossignol.p@gmail.com?subject=" + encodeURIComponent("A propos de Shnopia Light Engine"), 300); }
+            else if (type === 'mail') { setTimeout(() => window.location.href = "mailto:contact@ucinegrip.com?subject=" + encodeURIComponent("Light My Screen (Shnopia Light Engine) : contact"), 300); }
         };
 
         window.triggerDevMsg = (el) => {

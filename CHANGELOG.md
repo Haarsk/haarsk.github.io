@@ -1,5 +1,10 @@
 # Shnopia Light Engine — journal des versions
 
+## V8.9 (branche de travail, pas encore en ligne)
+
+**Changé**
+- Nouvelle adresse de contact : contact@ucinegrip.com (encart Contact & Support, bouton mail, manuel). L'objet du mail contient le nom de l'appli : « Light My Screen (Shnopia Light Engine) : contact ».
+
 ## V8.8 (en ligne le 18/12/2026)
 
 **Nouveau**
