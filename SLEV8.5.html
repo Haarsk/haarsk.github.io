@@ -723,7 +723,7 @@
                 <div class="control-group">
                     <div class="label-row"><span data-tr="MESSAGE">MESSAGE</span></div>
                     <div class="text-input-wrapper">
-                       <textarea id="text-content" placeholder="TAPEZ ICI" rows="3">Rossignol Grip Vibe Coding</textarea>
+                       <textarea id="text-content" placeholder="TAPEZ ICI" rows="3">UCineGrip Vibe Coding</textarea>
                     </div>
                 </div>
                 
@@ -784,12 +784,11 @@
                 <div class="help-container">
                     <div class="action-box" onclick="triggerAction(this, 'mail')">
                         <div class="rossignol-header">
-                            <span class="rossignol-icon">🎬</span>
-                            <span class="rossignol-title">Rossignol Grip Vibe Coding</span>
-                            <span class="rossignol-icon">🎥</span>
+                            <span class="rossignol-icon"><svg viewBox="0 0 100 100" aria-hidden="true" style="width:22px;height:22px;flex:none;vertical-align:middle"><path d="M10 8V60A40 40 0 0 0 90 60V8H70V60A20 20 0 0 1 30 60V8Z" fill="#e30613"/><g fill="#eceae4"><path fill-rule="evenodd" d="M62.5 38.5C62 34.5 58.5 32.3 55 33C51.4 33.7 49.6 37 49.4 40.5C49 45 46 49.5 41.5 53.5L31.5 61.5L33.2 63.8L42 59.5C45 63.5 49.5 65.5 54 64.6C59.2 63.5 61.4 58.5 60.4 53.5C59.6 49 58.4 44.5 59.5 42C60.5 40.6 62.2 40.3 62.5 38.5ZM56.55 36.6A1.15 1.15 0 1 1 58.85 36.6A1.15 1.15 0 1 1 56.55 36.6Z"/><path d="M62.8 37.6L70 32.5L62.1 35.6ZM62.6 39.2L69.4 39.8L62.4 40.4ZM55.1 63.6L53.8 63.9L55.2 71.2L56.6 70.9ZM50.2 64.4L48.8 64.4L48.2 71L49.6 71.1ZM67 72Q52 69.2 36 71.6L36 73.2Q52 70.9 67 73.6Z"/></g></svg></span>
+                            <span class="rossignol-title">UCineGrip Vibe Coding</span>
                         </div>
                         <span class="rossignol-neon-sub">🇫🇷 <span data-tr="CONTACT_SUB">CONTACT & SUPPORT:</span></span>
-                        <span class="rossignol-neon-sub">ROSSIGNOL.P@GMAIL.COM</span>
+                        <span class="rossignol-neon-sub">CONTACT@UCINEGRIP.COM</span>
                     </div>
 
                     <div class="action-box" onclick="triggerDevMsg(this)">
@@ -983,7 +982,7 @@ const noise = (x, y) => {
             mode: 'WHEEL', kelvin: 3200, tint: 0, hue: 0, sat: 100, val: 100,
             dimmer: 100, blackout: false, fxMode: 0, 
             speed: 4, fxParam1: 50, fxParam2: 50, fxParam3: 50, mapMode: -1, time: 0, textTime: 0, 
-            textOn: false, textString: "Rossignol Grip Vibe Coding", 
+            textOn: false, textString: "UCineGrip Vibe Coding", 
             textSize: 22, textSpeed: 1, textColor: "#ffffff", textPos: 0, 
             textFont: "'Black Ops One', cursive", textEffect: "STROKE", textFxLvl: 50, 
             gridActive: true, gridLevel: 1, warpActive: false, warpLevel: 0, noiseActive: false, noiseLevel: 0,
@@ -2073,7 +2072,7 @@ const noise = (x, y) => {
         window.triggerAction = (el, type) => {
             el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 300);
             if(type === 'manual') { setTimeout(() => window.open('manual.html', '_blank'), 300); } 
-            else if (type === 'mail') { setTimeout(() => window.location.href = "mailto:rossignol.p@gmail.com?subject=" + encodeURIComponent("A propos de Shnopia Light Engine"), 300); }
+            else if (type === 'mail') { setTimeout(() => window.location.href = "mailto:contact@ucinegrip.com?subject=" + encodeURIComponent("Light My Screen"), 300); }
         };
 
         window.triggerDevMsg = (el) => {
