@@ -1,0 +1,4 @@
+# Cloudflare Pages (28/12/2026) : fichier lu par Android pour l'appli Light My Screen (TWA)
+/.well-known/assetlinks.json
+  Content-Type: application/json
+  Access-Control-Allow-Origin: *
