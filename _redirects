@@ -1,0 +1,5 @@
+# Cloudflare Pages (28/12/2026) : la page des bots est sur le portail depuis le 19/12.
+/BotGames    https://ucinegrip.com/botgames/         301
+/BotGames/*  https://ucinegrip.com/botgames/:splat   301
+/botgames    https://ucinegrip.com/botgames/         301
+/botgames/*  https://ucinegrip.com/botgames/:splat   301
